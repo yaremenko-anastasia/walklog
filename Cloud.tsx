@@ -3,7 +3,7 @@ import {createClient} from '@supabase/supabase-js'
 import {url,publishableKey} from './cloud-config'
 import type {Data} from './main'
 import {UsersRound} from 'lucide-react'
-export const client=url&&publishableKey?createClient(url,publishableKey):null
+export const client=url&&publishableKey?createClient(url,publishableKey,{auth:{flowType:'pkce'}}):null
 export type Remote={rev:number,body:Data,slot:number,paired:boolean}
 export type Link={doc:Remote,write:(data:Data)=>Promise<boolean>,blocked:boolean}
 export function Cloud({render}:{render:(link:Link)=>React.ReactNode}){
@@ -41,6 +41,21 @@ export function Cloud({render}:{render:(link:Link)=>React.ReactNode}){
  const read=()=>{if(document.visibilityState==='visible')void request('read')}
  read();const id=setInterval(read,5000);window.addEventListener('online',read);document.addEventListener('visibilitychange',read)
  return()=>{clearInterval(id);window.removeEventListener('online',read);document.removeEventListener('visibilitychange',read)}},[email])
+ async function google(){
+ if(!client)return
+ if(location.protocol!=='https:' && location.hostname!=='localhost'){
+ location.assign('https://yaremenko-anastasia.github.io/walklog/')
+ return
+ }
+ block(true);say('')
+ try{
+ const {error}=await client.auth.signInWithOAuth({provider:'google',options:{
+ redirectTo:'https://yaremenko-anastasia.github.io/walklog/',
+ queryParams:{prompt:'select_account'}
+ }})
+ if(error)throw error
+ }catch{say('Could not start Google sign-in. Please try again.');block(false)}
+ }
  async function auth(e:React.FormEvent<HTMLFormElement>){
  e.preventDefault();if(!client)return
  const f=new FormData(e.currentTarget),params={email:String(f.get('email')).trim(),password:String(f.get('password'))}
@@ -52,7 +67,9 @@ export function Cloud({render}:{render:(link:Link)=>React.ReactNode}){
  const tools=<div className="cloudtools">{leave}{email&&<button disabled={busy} onClick={()=>client?.auth.signOut({scope:'local'})}>Sign out</button>}</div>
  const notice=msg&&<p role="alert">{msg} <button onClick={()=>location.reload()}>Refresh</button></p>
  if(!doc)return <main className="connect"><aside><h2><UsersRound/> WalkLog · Shared log</h2>
- {!client?<p>Cloud setup is pending. Local walks stay on this device.</p>:!email?<form onSubmit={auth}><p>Use a separate account for each walker. Your local entries stay on this device.</p><label>Email<input type="email" name="email" autoComplete="email" required/></label><label>Password<input type="password" autoComplete="current-password" name="password" required minLength={8}/></label><button disabled={busy} className="primary">Sign in</button><button disabled={busy} id="register">Create account</button></form>:!ready?<p>Connecting…</p>:<>
+ {!client?<p>Cloud setup is pending. Local walks stay on this device.</p>:!email?<><p>Use your own Google account on each phone. Your local walks stay separate.</p>
+ <button className="google-login" onClick={google} disabled={busy}>Continue with Google</button>
+ <details><summary>Sign in with email</summary><form onSubmit={auth}><label>Email<input type="email" name="email" autoComplete="email" required/></label><label>Password<input type="password" autoComplete="current-password" name="password" required minLength={8}/></label><button disabled={busy} className="primary">Sign in</button><button disabled={busy} id="register">Create account</button></form></details></>:!ready?<p>Connecting…</p>:<>
  <p>Start an empty shared log or use the other walker’s one-time code.</p>
  <button disabled={busy} className="primary" onClick={()=>request('create')}>Create shared log</button>
  <form onSubmit={e=>{e.preventDefault();request('join',undefined,String(new FormData(e.currentTarget).get('code')).trim())}}><label>Invitation code<input name="code" autoCapitalize="none" required/></label><button disabled={busy}>Join shared log</button></form></>}
