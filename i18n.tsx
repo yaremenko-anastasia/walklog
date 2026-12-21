@@ -3,6 +3,120 @@ import {Globe2} from 'lucide-react'
 const langs=['en','uk','vi','zh-Hans','ja']
 const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
 const table:Record<string,string[]>={
+
+ "photo": [
+  "Dog photo",
+  "Фото песика",
+  "Ảnh của cún",
+  "狗狗照片",
+  "愛犬の写真"
+ ],
+ "addPhoto": [
+  "Add photo",
+  "Додати фото",
+  "Thêm ảnh",
+  "添加照片",
+  "写真を追加"
+ ],
+ "editPhoto": [
+  "Edit photo",
+  "Змінити фото",
+  "Đổi ảnh",
+  "更换照片",
+  "写真を変更"
+ ],
+ "photoShared": [
+  "Both walkers can see and change this photo. Only the cropped copy is saved.",
+  "Обидва учасники можуть бачити й змінювати фото. Зберігається лише обрізана копія.",
+  "Cả hai có thể xem và đổi ảnh. Chỉ bản đã cắt được lưu.",
+  "两位成员均可查看和更改照片。仅保存裁剪后的副本。",
+  "2人とも写真の閲覧と変更ができます。切り抜いた画像のみ保存されます。"
+ ],
+ "photoLocal": [
+  "This photo stays in this browser.",
+  "Це фото залишиться лише в цьому браузері.",
+  "Ảnh chỉ lưu trong trình duyệt này.",
+  "照片仅保存在此浏览器中。",
+  "写真はこのブラウザにのみ保存されます。"
+ ],
+ "pickPhoto": [
+  "Choose photo",
+  "Вибрати фото",
+  "Chọn ảnh",
+  "选择照片",
+  "写真を選ぶ"
+ ],
+ "loadingPhoto": [
+  "Loading…",
+  "Завантаження…",
+  "Đang tải…",
+  "加载中…",
+  "読み込み中…"
+ ],
+ "replacePhoto": [
+  "Choose another photo",
+  "Вибрати інше фото",
+  "Chọn ảnh khác",
+  "选择其他照片",
+  "別の写真を選ぶ"
+ ],
+ "savePhoto": [
+  "Save photo",
+  "Зберегти фото",
+  "Lưu ảnh",
+  "保存照片",
+  "写真を保存"
+ ],
+ "removePhoto": [
+  "Remove photo",
+  "Прибрати фото",
+  "Gỡ ảnh",
+  "移除照片",
+  "写真を削除"
+ ],
+ "removePrompt": [
+  "Remove the photo from this log and bring back the illustration?",
+  "Прибрати фото з цього журналу й повернути ілюстрацію?",
+  "Gỡ ảnh khỏi nhật ký và khôi phục hình minh họa?",
+  "移除照片并恢复插图吗？",
+  "写真を削除してイラストに戻しますか？"
+ ],
+ "zoom": [
+  "Zoom",
+  "Масштаб",
+  "Thu phóng",
+  "缩放",
+  "ズーム"
+ ],
+ "horizontal": [
+  "Horizontal",
+  "По горизонталі",
+  "Chiều ngang",
+  "水平位置",
+  "横位置"
+ ],
+ "vertical": [
+  "Vertical",
+  "По вертикалі",
+  "Chiều dọc",
+  "垂直位置",
+  "縦位置"
+ ],
+ "format": [
+  "Try a JPEG, PNG or WebP photo up to 20 MB.",
+  "Вибери фото JPEG, PNG або WebP до 20 МБ.",
+  "Chọn ảnh JPEG, PNG hoặc WebP tối đa 20 MB.",
+  "请选择不超过 20 MB 的 JPEG、PNG 或 WebP 照片。",
+  "20 MB 以下の JPEG、PNG、WebP 画像を選んでください。"
+ ],
+ "photoFull": [
+  "This log has too little space for a new photo.",
+  "У журналі замало місця для нового фото.",
+  "Nhật ký không đủ chỗ cho ảnh mới.",
+  "日志空间不足。",
+  "新しい写真を保存する容量が足りません。"
+ ]
+,
  "Today": [
   "Today",
   "Сьогодні",
