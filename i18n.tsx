@@ -1,0 +1,762 @@
+import {useState,createContext,useContext} from 'react'
+import {Globe2} from 'lucide-react'
+const langs=['en','uk','vi','zh-Hans','ja']
+const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
+const table:Record<string,string[]>={
+ "Today": [
+  "Today",
+  "Сьогодні",
+  "Hôm nay",
+  "今天",
+  "今日"
+ ],
+ "Yesterday": [
+  "Yesterday",
+  "Учора",
+  "Hôm qua",
+  "昨天",
+  "昨日"
+ ],
+ "min": [
+  "min",
+  "хв",
+  "phút",
+  "分钟",
+  "分"
+ ],
+ "h": [
+  "h",
+  "год",
+  "giờ",
+  "小时",
+  "時間"
+ ],
+ "Your household": [
+  "Your household",
+  "Наша родина",
+  "Gia đình",
+  "家庭设置",
+  "家族の設定"
+ ],
+ "Who’s walking?": [
+  "Who’s walking?",
+  "Хто гуляє?",
+  "Ai đi dạo?",
+  "谁去遛狗？",
+  "誰が散歩しますか？"
+ ],
+ "How was the walk?": [
+  "How was the walk?",
+  "Як пройшла прогулянка?",
+  "Buổi đi dạo thế nào?",
+  "遛狗感觉怎么样？",
+  "散歩はどうでしたか？"
+ ],
+ "Edit walk": [
+  "Edit walk",
+  "Редагувати прогулянку",
+  "Sửa buổi đi dạo",
+  "编辑遛狗记录",
+  "散歩の記録を編集"
+ ],
+ "Log a past walk": [
+  "Log a past walk",
+  "Додати минулу прогулянку",
+  "Ghi lại lần đi dạo trước",
+  "补记遛狗记录",
+  "過去の散歩を記録"
+ ],
+ "Cancel this walk?": [
+  "Cancel this walk?",
+  "Скасувати прогулянку?",
+  "Hủy lần đi dạo này?",
+  "取消本次遛狗？",
+  "散歩をキャンセルしますか？"
+ ],
+ "Delete this walk?": [
+  "Delete this walk?",
+  "Видалити прогулянку?",
+  "Xóa lần đi dạo này?",
+  "删除这条记录？",
+  "この記録を削除しますか？"
+ ],
+ "Household settings": [
+  "Household settings",
+  "Налаштування родини",
+  "Cài đặt gia đình",
+  "家庭设置",
+  "家族の設定"
+ ],
+ "Shared · Updates every 5 seconds": [
+  "Shared · Updates every 5 seconds",
+  "Спільний журнал · Оновлення кожні 5 с",
+  "Nhật ký chung · Cập nhật mỗi 5 giây",
+  "共享日志 · 每 5 秒更新",
+  "共有記録 · 5秒ごとに更新"
+ ],
+ "Demo · Sample walks": [
+  "Demo · Sample walks",
+  "Демо · Приклади",
+  "Bản mẫu",
+  "示例记录",
+  "デモ記録"
+ ],
+ "My walks": [
+  "My walks",
+  "Мої прогулянки",
+  "Nhật ký riêng",
+  "我的记录",
+  "自分の散歩"
+ ],
+ "This browser only": [
+  "This browser only",
+  "Лише в цьому браузері",
+  "Chỉ trên trình duyệt này",
+  "仅限此浏览器",
+  "このブラウザのみ"
+ ],
+ "Use my own log": [
+  "Use my own log",
+  "Мій журнал",
+  "Nhật ký của tôi",
+  "我的日志",
+  "自分の記録"
+ ],
+ "View demo": [
+  "View demo",
+  "Демо",
+  "Xem bản mẫu",
+  "查看示例",
+  "デモを見る"
+ ],
+ "Open shared log": [
+  "Open shared log",
+  "Відкрити спільний журнал",
+  "Mở nhật ký chung",
+  "打开共享日志",
+  "共有記録を開く"
+ ],
+ "Out for a walk": [
+  "Out for a walk",
+  "На прогулянці",
+  "Đang đi dạo",
+  "外出散步中",
+  "散歩中"
+ ],
+ "At home": [
+  "At home",
+  "Удома",
+  "Ở nhà",
+  "在家",
+  "おうち"
+ ],
+ "#’s walks": [
+  "#’s walks",
+  "Прогулянки #",
+  "Đi dạo cùng #",
+  "#的散步日记",
+  "#の散歩記録"
+ ],
+ "# is out": [
+  "# is out",
+  "# гуляє",
+  "# đang đi dạo",
+  "#在散步",
+  "#は散歩中"
+ ],
+ "Last walk": [
+  "Last walk",
+  "Остання прогулянка",
+  "Lần đi dạo gần nhất",
+  "上次散步",
+  "前回の散歩"
+ ],
+ "No walks yet. Ready to go?": [
+  "No walks yet. Ready to go?",
+  "Ще не гуляли. Вирушаємо?",
+  "Chưa có lần đi dạo nào. Đi nhé?",
+  "还没有记录。出发吗？",
+  "まだ記録がありません。出かけますか？"
+ ],
+ "Finish walk": [
+  "Finish walk",
+  "Завершити",
+  "Kết thúc",
+  "结束散步",
+  "散歩を終了"
+ ],
+ "Cancel": [
+  "Cancel",
+  "Скасувати",
+  "Hủy",
+  "取消",
+  "キャンセル"
+ ],
+ "Start walk": [
+  "Start walk",
+  "Почати прогулянку",
+  "Bắt đầu đi dạo",
+  "开始散步",
+  "散歩を開始"
+ ],
+ "Recent walks": [
+  "Recent walks",
+  "Останні прогулянки",
+  "Gần đây",
+  "最近的散步",
+  "最近の散歩"
+ ],
+ "Log walk": [
+  "Log walk",
+  "Додати",
+  "Thêm",
+  "添加",
+  "追加"
+ ],
+ "Show all seven days": [
+  "Show all seven days",
+  "Показати всі сім днів",
+  "Xem cả 7 ngày",
+  "显示全部七天",
+  "7日間を表示"
+ ],
+ "No walks this week": [
+  "No walks this week",
+  "За останні сім днів записів немає",
+  "Chưa có lượt đi dạo trong 7 ngày qua",
+  "近七天没有记录",
+  "過去7日間の記録はありません"
+ ],
+ "No walks this day": [
+  "No walks this day",
+  "Цього дня записів немає",
+  "Không có lượt đi dạo ngày này",
+  "当天没有记录",
+  "この日の記録はありません"
+ ],
+ "Last 7 days": [
+  "Last 7 days",
+  "Останні 7 днів",
+  "7 ngày qua",
+  "最近七天",
+  "過去7日間"
+ ],
+ "Walks": [
+  "Walks",
+  "Прогулянок",
+  "Lượt đi dạo",
+  "散步次数",
+  "散歩回数"
+ ],
+ "Time outside": [
+  "Time outside",
+  "Час надворі",
+  "Thời gian ngoài trời",
+  "户外时间",
+  "外出時間"
+ ],
+ "Minutes per day · Tap a day to filter": [
+  "Minutes per day · Tap a day to filter",
+  "Хвилин за день · Вибери день для перегляду",
+  "Số phút mỗi ngày · Chạm để lọc",
+  "每天的分钟数 · 点按日期筛选",
+  "1日あたりの分数 · 日付をタップして絞り込み"
+ ],
+ "Close": [
+  "Close",
+  "Закрити",
+  "Đóng",
+  "关闭",
+  "閉じる"
+ ],
+ "Walk together · Counts as one walk": [
+  "Walk together · Counts as one walk",
+  "Разом · Рахується як одна прогулянка",
+  "Đi cùng nhau · Tính là một lượt",
+  "一起散步 · 只计一次",
+  "一緒に散歩 · 1回として記録"
+ ],
+ "The current timer will stop without saving.": [
+  "The current timer will stop without saving.",
+  "Таймер зупиниться без збереження запису.",
+  "Bộ đếm sẽ dừng mà không lưu.",
+  "计时将停止且不会保存。",
+  "記録を保存せずにタイマーを停止します。"
+ ],
+ "This entry will be removed from the log.": [
+  "This entry will be removed from the log.",
+  "Запис буде видалено з журналу.",
+  "Mục này sẽ bị xóa khỏi nhật ký.",
+  "此记录将被删除。",
+  "この記録は削除されます。"
+ ],
+ "Discard walk": [
+  "Discard walk",
+  "Не зберігати",
+  "Bỏ qua",
+  "放弃记录",
+  "保存せず終了"
+ ],
+ "Delete permanently": [
+  "Delete permanently",
+  "Видалити назавжди",
+  "Xóa vĩnh viễn",
+  "永久删除",
+  "完全に削除"
+ ],
+ "Names apply to all walks in this log. Both profiles share this browser.": [
+  "Names apply to all walks in this log. Both profiles share this browser.",
+  "Імена діють для всього журналу. Нові імена відображатимуться однаково всіма мовами.",
+  "Tên áp dụng cho mọi lượt đi dạo. Tên mới sẽ giống nhau ở mọi ngôn ngữ.",
+  "姓名适用于全部记录。新名字在所有语言中保持一致。",
+  "名前は全記録に反映されます。新しい名前は全言語で共通です。"
+ ],
+ "Dog’s name": [
+  "Dog’s name",
+  "Кличка собаки",
+  "Tên chó",
+  "狗狗的名字",
+  "犬の名前"
+ ],
+ "First walker": [
+  "First walker",
+  "Перший учасник",
+  "Người thứ nhất",
+  "第一位成员",
+  "メンバー1"
+ ],
+ "Second walker": [
+  "Second walker",
+  "Другий учасник",
+  "Người thứ hai",
+  "第二位成员",
+  "メンバー2"
+ ],
+ "Started": [
+  "Started",
+  "Початок",
+  "Bắt đầu",
+  "开始时间",
+  "開始"
+ ],
+ "Ended": [
+  "Ended",
+  "Завершення",
+  "Kết thúc",
+  "结束时间",
+  "終了"
+ ],
+ "Note (optional)": [
+  "Note (optional)",
+  "Нотатка (необов’язково)",
+  "Ghi chú (không bắt buộc)",
+  "备注（可选）",
+  "メモ（任意）"
+ ],
+ "Anything to remember?": [
+  "Anything to remember?",
+  "Що варто запам’ятати?",
+  "Có gì cần nhớ không?",
+  "有什么要记住的吗？",
+  "気づいたことはありますか？"
+ ],
+ "Save names": [
+  "Save names",
+  "Зберегти імена",
+  "Lưu tên",
+  "保存名字",
+  "名前を保存"
+ ],
+ "Save walk": [
+  "Save walk",
+  "Зберегти прогулянку",
+  "Lưu buổi đi dạo",
+  "保存记录",
+  "散歩を保存"
+ ],
+ "Delete walk": [
+  "Delete walk",
+  "Видалити прогулянку",
+  "Xóa buổi đi dạo",
+  "删除记录",
+  "散歩を削除"
+ ],
+ "Met a new friend at the park.": [
+  "Met a new friend at the park.",
+  "У парку зустріли нового друга.",
+  "Gặp bạn mới ở công viên.",
+  "在公园认识了新朋友。",
+  "公園で新しい友達に会った。"
+ ],
+ "Took the quiet route by the river.": [
+  "Took the quiet route by the river.",
+  "Гуляли тихою стежкою біля річки.",
+  "Đi theo lối yên tĩnh ven sông.",
+  "沿着安静的河边小路散步。",
+  "川沿いの静かな道を歩いた。"
+ ],
+ "Shared log": [
+  "Shared log",
+  "Спільний журнал",
+  "Nhật ký chung",
+  "共享日志",
+  "共有記録"
+ ],
+ "Back to local log": [
+  "Back to local log",
+  "До локального журналу",
+  "Về nhật ký trên máy",
+  "返回本地日志",
+  "端末の記録に戻る"
+ ],
+ "Sign out": [
+  "Sign out",
+  "Вийти",
+  "Đăng xuất",
+  "退出登录",
+  "ログアウト"
+ ],
+ "Refresh": [
+  "Refresh",
+  "Оновити",
+  "Tải lại",
+  "刷新",
+  "再読み込み"
+ ],
+ "Use your own Google account on each phone. Your local walks stay separate.": [
+  "Use your own Google account on each phone. Your local walks stay separate.",
+  "На кожному телефоні увійдіть у свій акаунт Google. Локальні записи залишаться окремо.",
+  "Mỗi người dùng tài khoản Google riêng. Nhật ký trên máy vẫn được lưu riêng.",
+  "请在每部手机上使用各自的 Google 账号。本地记录会单独保留。",
+  "各端末で自分の Google アカウントを使ってください。端末の記録は別に保存されます。"
+ ],
+ "Continue with Google": [
+  "Continue with Google",
+  "Продовжити з Google",
+  "Tiếp tục với Google",
+  "使用 Google 继续",
+  "Google で続行"
+ ],
+ "Sign in with email": [
+  "Sign in with email",
+  "Увійти через пошту",
+  "Đăng nhập bằng email",
+  "使用邮箱登录",
+  "メールでログイン"
+ ],
+ "Email": [
+  "Email",
+  "Електронна пошта",
+  "Email",
+  "邮箱",
+  "メールアドレス"
+ ],
+ "Password": [
+  "Password",
+  "Пароль",
+  "Mật khẩu",
+  "密码",
+  "パスワード"
+ ],
+ "Sign in": [
+  "Sign in",
+  "Увійти",
+  "Đăng nhập",
+  "登录",
+  "ログイン"
+ ],
+ "Create account": [
+  "Create account",
+  "Створити акаунт",
+  "Tạo tài khoản",
+  "注册",
+  "アカウントを作成"
+ ],
+ "Connecting…": [
+  "Connecting…",
+  "Підключення…",
+  "Đang kết nối…",
+  "正在连接…",
+  "接続中…"
+ ],
+ "Start an empty shared log or use the other walker’s one-time code.": [
+  "Start an empty shared log or use the other walker’s one-time code.",
+  "Створи новий журнал або введи одноразовий код іншого учасника.",
+  "Tạo nhật ký mới hoặc dùng mã một lần từ người kia.",
+  "新建共享日志或输入另一位成员的一次性邀请码。",
+  "新しい共有記録を作るか、相手の招待コードを入力してください。"
+ ],
+ "Create shared log": [
+  "Create shared log",
+  "Створити спільний журнал",
+  "Tạo nhật ký chung",
+  "创建共享日志",
+  "共有記録を作成"
+ ],
+ "Invitation code": [
+  "Invitation code",
+  "Код запрошення",
+  "Mã mời",
+  "邀请码",
+  "招待コード"
+ ],
+ "Join shared log": [
+  "Join shared log",
+  "Приєднатися до журналу",
+  "Tham gia nhật ký",
+  "加入共享日志",
+  "共有記録に参加"
+ ],
+ "Sync paused": [
+  "Sync paused",
+  "Синхронізацію призупинено",
+  "Tạm dừng đồng bộ",
+  "同步暂停",
+  "同期停止中"
+ ],
+ "Saving…": [
+  "Saving…",
+  "Збереження…",
+  "Đang lưu…",
+  "正在保存…",
+  "保存中…"
+ ],
+ "Shared log · 2 walkers": [
+  "Shared log · 2 walkers",
+  "Спільний журнал · 2 учасники",
+  "Nhật ký chung · 2 người",
+  "共享日志 · 2 人",
+  "共有記録 · 2人"
+ ],
+ "Invite second walker": [
+  "Invite second walker",
+  "Запросити учасника",
+  "Mời người thứ hai",
+  "邀请另一位成员",
+  "メンバーを招待"
+ ],
+ "Share this code privately. It works once, for 15 minutes. Both walkers can view and edit all shared walks.": [
+  "Share this code privately. It works once, for 15 minutes. Both walkers can view and edit all shared walks.",
+  "Передай код приватно. Він діє один раз протягом 15 хвилин. Обидва учасники можуть переглядати й редагувати всі записи.",
+  "Gửi riêng mã này. Mã dùng một lần trong 15 phút. Cả hai có thể xem và sửa mọi bản ghi.",
+  "请私下分享此码，15分钟内有效，仅可用一次。双方均可查看和编辑所有记录。",
+  "コードは個別に共有してください。15分以内に1回だけ使えます。両者が全記録を閲覧・編集できます。"
+ ],
+ "Replace code": [
+  "Replace code",
+  "Замінити код",
+  "Đổi mã",
+  "更换邀请码",
+  "コードを再発行"
+ ],
+ "Generate code": [
+  "Generate code",
+  "Створити код",
+  "Tạo mã",
+  "生成邀请码",
+  "コードを発行"
+ ],
+ "Copy code": [
+  "Copy code",
+  "Копіювати код",
+  "Sao chép mã",
+  "复制邀请码",
+  "コードをコピー"
+ ],
+ "Revoke access": [
+  "Revoke access",
+  "Відкликати доступ",
+  "Thu hồi quyền",
+  "撤销权限",
+  "アクセスを取り消す"
+ ],
+ "Remove the other walker and cancel all invitations?": [
+  "Remove the other walker and cancel all invitations?",
+  "Вилучити учасника й скасувати всі запрошення?",
+  "Xóa người kia và hủy mọi lời mời?",
+  "移除另一位成员并取消所有邀请？",
+  "相手を削除し、すべての招待を取り消しますか？"
+ ],
+ "Enter a dog name and two distinct walker names.": [
+  "Enter a dog name and two distinct walker names.",
+  "Вкажи кличку собаки та два різні імена.",
+  "Nhập tên chó và hai tên khác nhau.",
+  "请输入狗狗的名字和两个不同的姓名。",
+  "犬の名前と異なる2人の名前を入力してください。"
+ ],
+ "Choose a start before the end and no future times.": [
+  "Choose a start before the end and no future times.",
+  "Початок має бути раніше за завершення. Не вказуй майбутній час.",
+  "Giờ bắt đầu phải trước giờ kết thúc và không được ở tương lai.",
+  "开始时间须早于结束时间，不能选择未来时间。",
+  "開始は終了より前にし、未来の時刻は選ばないでください。"
+ ],
+ "These times overlap another walk.": [
+  "These times overlap another walk.",
+  "У цей час уже є інша прогулянка.",
+  "Thời gian trùng với lần đi dạo khác.",
+  "与其他散步时间重叠。",
+  "別の散歩と時間が重なっています。"
+ ],
+ "Shared log updated on the other device.": [
+  "Shared log updated on the other device.",
+  "Журнал оновлено на іншому пристрої.",
+  "Nhật ký đã được cập nhật trên thiết bị khác.",
+  "其他设备已更新日志。",
+  "別の端末で記録が更新されました。"
+ ],
+ "This log was updated in another tab.": [
+  "This log was updated in another tab.",
+  "Журнал оновлено в іншій вкладці.",
+  "Nhật ký đã thay đổi ở thẻ khác.",
+  "其他标签页已更新日志。",
+  "別のタブで更新されました。"
+ ],
+ "Wait for sync and try again.": [
+  "Wait for sync and try again.",
+  "Дочекайся синхронізації та спробуй ще раз.",
+  "Đợi đồng bộ rồi thử lại.",
+  "请等待同步后重试。",
+  "同期後に再試行してください。"
+ ],
+ "Save not confirmed. Close this window and check the shared log.": [
+  "Save not confirmed. Close this window and check the shared log.",
+  "Збереження не підтверджено. Закрий вікно й перевір журнал.",
+  "Chưa xác nhận lưu. Đóng cửa sổ và kiểm tra nhật ký.",
+  "尚未确认保存。请关闭窗口并检查日志。",
+  "保存を確認できません。画面を閉じて共有記録をご確認ください。"
+ ],
+ "The log changed. Please try again.": [
+  "The log changed. Please try again.",
+  "Журнал змінився. Спробуй ще раз.",
+  "Nhật ký đã thay đổi. Hãy thử lại.",
+  "日志已更改，请重试。",
+  "記録が変更されました。再試行してください。"
+ ],
+ "Could not save. Please check browser storage.": [
+  "Could not save. Please check browser storage.",
+  "Не вдалося зберегти. Перевір сховище браузера.",
+  "Không lưu được. Kiểm tra bộ nhớ trình duyệt.",
+  "保存失败，请检查浏览器存储。",
+  "保存できません。ブラウザのストレージを確認してください。"
+ ],
+ "Browser storage unavailable.": [
+  "Browser storage unavailable.",
+  "Сховище браузера недоступне.",
+  "Bộ nhớ trình duyệt không khả dụng.",
+  "浏览器存储不可用。",
+  "ブラウザのストレージを利用できません。"
+ ],
+ "Sync in progress. Please try again.": [
+  "Sync in progress. Please try again.",
+  "Триває синхронізація. Спробуй ще раз.",
+  "Đang đồng bộ. Hãy thử lại.",
+  "同步中，请重试。",
+  "同期中です。再試行してください。"
+ ],
+ "Another walker updated this log. Your change was not saved. Refresh and try again.": [
+  "Another walker updated this log. Your change was not saved. Refresh and try again.",
+  "Інший учасник оновив журнал. Зміни не збережено. Онови сторінку й спробуй ще раз.",
+  "Người kia đã cập nhật nhật ký. Chưa lưu thay đổi. Tải lại và thử lại.",
+  "另一位成员已更新日志。更改未保存，请刷新重试。",
+  "相手が更新したため保存できませんでした。再読み込みして再試行してください。"
+ ],
+ "Sync interrupted. Check the log before trying again.": [
+  "Sync interrupted. Check the log before trying again.",
+  "Зв’язок перервано. Перевір журнал перед повторною спробою.",
+  "Đồng bộ bị gián đoạn. Kiểm tra nhật ký trước khi thử lại.",
+  "同步中断，请检查日志后重试。",
+  "同期が中断されました。記録を確認してください。"
+ ],
+ "Could not join. Check your connection or ask for a fresh code.": [
+  "Could not join. Check your connection or ask for a fresh code.",
+  "Не вдалося приєднатися. Перевір інтернет або попроси новий код.",
+  "Không thể tham gia. Kiểm tra mạng hoặc xin mã mới.",
+  "无法加入，请检查网络或索要新邀请码。",
+  "参加できません。接続を確認するか新しいコードを依頼してください。"
+ ],
+ "Could not update the household. Please retry.": [
+  "Could not update the household. Please retry.",
+  "Не вдалося оновити журнал. Спробуй ще раз.",
+  "Không thể cập nhật. Hãy thử lại.",
+  "更新失败，请重试。",
+  "更新できません。再試行してください。"
+ ],
+ "Could not start Google sign-in. Please try again.": [
+  "Could not start Google sign-in. Please try again.",
+  "Не вдалося увійти через Google. Спробуй ще раз.",
+  "Không đăng nhập được bằng Google. Thử lại.",
+  "无法使用 Google 登录，请重试。",
+  "Google にログインできません。再試行してください。"
+ ],
+ "Check your email to confirm, then sign in on this phone.": [
+  "Check your email to confirm, then sign in on this phone.",
+  "Підтвердь пошту й увійди на цьому телефоні.",
+  "Xác nhận email rồi đăng nhập trên điện thoại này.",
+  "确认邮箱后在此手机上登录。",
+  "メールを確認してこの端末でログインしてください。"
+ ],
+ "Connection unavailable. Try again.": [
+  "Connection unavailable. Try again.",
+  "Немає зв’язку. Спробуй ще раз.",
+  "Mất kết nối. Thử lại.",
+  "无法连接，请重试。",
+  "接続できません。再試行してください。"
+ ],
+ "Code copied.": [
+  "Code copied.",
+  "Код скопійовано.",
+  "Đã sao chép mã.",
+  "已复制邀请码。",
+  "コピーしました。"
+ ],
+ "Select the code to copy it.": [
+  "Select the code to copy it.",
+  "Виділи код, щоб скопіювати.",
+  "Chọn mã để sao chép.",
+  "选中邀请码以复制。",
+  "コードを選択してコピーしてください。"
+ ],
+ "Check your email and password or try Google.": [
+  "Check your email and password or try Google.",
+  "Перевір пошту й пароль або увійди через Google.",
+  "Kiểm tra email và mật khẩu hoặc dùng Google.",
+  "请检查邮箱和密码或使用 Google 登录。",
+  "メールとパスワードを確認するか、Google でログインしてください。"
+ ],
+ "Language": [
+  "Language",
+  "Мова",
+  "Ngôn ngữ",
+  "语言",
+  "言語"
+ ],
+ "Cloud setup is pending. Local walks stay on this device.": [
+  "Cloud setup is pending. Local walks stay on this device.",
+  "Хмара ще недоступна. Записи зберігаються на пристрої.",
+  "Đám mây chưa sẵn sàng. Dữ liệu vẫn trên máy.",
+  "云端尚未就绪，记录保留在本机。",
+  "クラウド設定中です。記録は端末に残ります。"
+ ],
+ "Allow browser storage and reload WalkLog.": [
+  "Allow browser storage and reload WalkLog.",
+  "Дозволь зберігання даних і перезавантаж WalkLog.",
+  "Cho phép lưu trữ rồi tải lại WalkLog.",
+  "允许浏览器存储并重新加载 WalkLog。",
+  "ストレージを許可して WalkLog を再読み込みしてください。"
+ ]
+}
+const Locale=createContext(0)
+export function useLocale(){
+ const i=useContext(Locale)
+ return {i,lang:langs[i],t:(key:string)=>table[key]?.[i]??key,join:[' & ',' та ',' và ','和','と'][i]}
+}
+export function Language({children}:{children:React.ReactNode}){
+ const [i,update]=useState(()=>{
+  let preferred=localStorage.getItem('walklog-lang')||navigator.language
+  return Math.max(0,langs.findIndex(l=>l.slice(0,2)===preferred.slice(0,2)))
+ })
+ document.documentElement.lang=langs[i]
+ document.title='WalkLog · '+table['Walks'][i]
+ return <Locale.Provider value={i}><div className="lang"><label><Globe2 size={17}/><select aria-label={table.Language[i]} value={langs[i]} onChange={e=>{localStorage.setItem('walklog-lang',e.target.value);update(langs.indexOf(e.target.value))}}>{langs.map((l,n)=><option key={l} lang={l} value={l}>{labels[n]}</option>)}</select></label></div>{children}</Locale.Provider>
+}

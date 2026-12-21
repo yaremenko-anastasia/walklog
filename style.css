@@ -19,3 +19,15 @@ button:disabled{opacity:.55;cursor:wait}
 .google-login{width:100%;background:white;color:#1f1f1f;border:1px solid #747775;border-radius:24px;min-height:48px;font:500 16px Arial,sans-serif;margin:6px 0 20px}
 .google-login:hover{background:#f4f7fc;color:#1f1f1f}
 .connect summary{cursor:pointer;padding:10px 0;font-weight:600}
+.lang{max-width:1100px;margin:0 auto;display:flex;justify-content:flex-end;padding:12px 32px 0}
+.lang label{display:flex;align-items:center;margin:0;background:white;gap:7px;border:1px solid var(--line);border-radius:28px;padding:0 12px}
+.lang select{width:auto;min-height:40px;border:0;padding:4px 0;cursor:pointer;background:transparent;margin:0;font-size:15px;color:var(--green)}
+.mode,.row,.actions,.stats,.cloudtools{flex-wrap:wrap;gap:6px 14px}
+.mode span{flex:1 1 140px}.mode button{max-width:48%}
+.stats{justify-content:space-between}.stats div{display:flex;flex-direction:column}
+.bars button{min-width:0;font-size:11px}.history h2{font-size:21px}
+.cloudbar{margin-top:4px}.connect{margin-top:3vh}
+@media(max-width:600px){.lang{padding:10px 16px 0}.hero h1{font-size:clamp(29px,8.4vw,36px)}.actions{gap:12px}.actions .primary{padding-inline:16px}.history .row h2{font-size:19px}.entry span:first-of-type{flex:1}.person span{max-width:90px}.stats div{max-width:60%}.tools{min-width:0}.person{min-width:0}.person b,.tools>button:last-child{flex-shrink:0}}
+.person:has(.pair) span{white-space:normal;overflow-wrap:anywhere;line-height:1.2;max-width:180px;text-align:left}
+@media(max-width:600px){.person:has(.pair) span{max-width:96px;font-size:13px}.person:has(.pair) b{display:none}.person:has(.pair) svg{flex-shrink:0}header{min-height:68px;height:auto;padding:10px 0}.tools{gap:5px}}
+@media(max-width:370px){.person:has(.pair) span{display:block;max-width:75px}}

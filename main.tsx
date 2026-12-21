@@ -1,3 +1,4 @@
+import {Language,useLocale} from './i18n'
 import {Cloud,client,type Link} from './Cloud'
 import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -5,14 +6,14 @@ import {UsersRound,PawPrint,ArrowRight,Square,ChevronDown,ChevronRight,Plus,Foot
 import {Park} from './Park'
 import './style.css'
 type Walk={id:string,start:number,end:number,who:string,note:string}
-export type Data={dog:string,people:string[],walks:Walk[],active?:Walk}
+export type Data={aliases?:Record<string,string[]>,dog:string,people:string[],walks:Walk[],active?:Walk}
 const key='walklog-v1-',min=60000
 const day=(t:number,i=0)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return +d}
 const time=(t:number)=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
-const date=(t:number)=>new Date(t).toLocaleDateString('en-GB',{month:'short',day:'numeric'})
+
 const pad=(x:number)=>String(x).padStart(2,'0')
 const input=(t:number)=>new Date(t-new Date(t).getTimezoneOffset()*min).toISOString().slice(0,16)
-const duration=(ms:number)=>ms<min?'<1 min':Math.floor(ms/min)+' min'
+
 const timer=(s:number)=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(pad).join(':')
 const uid=()=>crypto.randomUUID()
 function seed(demo:boolean):Data{
@@ -28,17 +29,22 @@ function load(mode:string):Data{
  const d=seed(mode==='demo');localStorage.setItem(key+mode,JSON.stringify(d));return d
 }
 function App({link}:{link?:Link}){
+ const {i:locale,lang,t,join}=useLocale()
+ const date=(v:number)=>new Date(v).toLocaleDateString(lang,{month:'short',day:'numeric'})
+ const duration=(ms:number)=>(ms<min?'<1':Math.floor(ms/min))+' '+t('min')
  const [mode,setMode]=useState(()=>localStorage.getItem(key+'mode')||'demo')
  const [data,set]=useState(()=>link?.doc.body??load(mode)),[index,choose]=useState(link?.doc.slot??0),[now,tick]=useState(Date.now)
  const [panel,open]=useState(''),[draft,edit]=useState<Walk>(),[error,warn]=useState(''),[filter,select]=useState<number>()
- useEffect(()=>{if(link&&link.doc.body!==data){set(link.doc.body);open('');warn('Shared log updated on the other device.')}},[link?.doc.body])
+ useEffect(()=>{if(link&&link.doc.body!==data){const changed=JSON.stringify(data)!==JSON.stringify(link.doc.body);set(link.doc.body);if(changed){open('');if(panel)warn('Shared log updated on the other device.')}}},[link?.doc.body])
  const {people,dog,active,walks}=data,pair=people.join(' & '),options=[...people,pair],who=options[index],demo=mode==='demo'
+ const examples:Record<string,string[]>={Anna:['Anna','Анна','Anna','安娜','アンナ'],Max:['Max','Макс','Max','马克斯','マックス'],Bonnie:['Bonnie','Бонні','Bonnie','邦妮','ボニー']}
+ const display=(n:string):string=>n===pair?people.map(display).join(join):data.aliases?.[n]?.[locale]??(!link&&demo?examples[n]?.[locale]:undefined)??n
  function avatar(name:string){
-  return name===pair?<b className="pair" aria-hidden="true"><UsersRound size={20}/></b>:<b aria-hidden="true" className={name===people[0]?'mint':''}>{name[0]}</b>
+  return name===pair?<b className="pair" aria-hidden="true"><UsersRound size={20}/></b>:<b aria-hidden="true" className={name===people[0]?'mint':''}>{display(name)[0]}</b>
  }
  const sorted=[...walks].sort((a,b)=>b.end-a.end),last=sorted[0]
  const days=Array.from({length:7},(_,i)=>day(now,i-6))
- const label=(t:number)=>day(t)===day(now)?'Today':day(t)===day(now,-1)?'Yesterday':date(t)
+ const label=(v:number)=>day(v)===day(now)?t('Today'):day(v)===day(now,-1)?t('Yesterday'):date(v)
  const list=sorted.filter(w=>filter===undefined? w.end>=days[0]:day(w.end)===filter)
  const sums=days.map(d=>walks.reduce((a,w)=>a+(day(w.end)===d?w.end-w.start:0),0))
  const week=sums.reduce((a,b)=>a+b,0)
@@ -62,10 +68,11 @@ function App({link}:{link?:Link}){
  function submit(e:React.FormEvent<HTMLFormElement>){
  e.preventDefault();const fields=new FormData(e.currentTarget),get=(k:string)=>String(fields.get(k)||'').trim()
  if(panel==='settings'){
- const names=[get('a'),get('b')]
- if(!get('dog')||!names[0]||!names[1]||names[0].toLowerCase()===names[1].toLowerCase())return warn('Enter a dog name and two distinct walker names.')
+ const preserve=(k:string,v:string)=>get(k)===display(v)?v:get(k)
+ const newDog=preserve('dog',dog),names=[preserve('a',people[0]),preserve('b',people[1])]
+ if(!get('dog')||!names[0]||!names[1]||get('a').toLowerCase()===get('b').toLowerCase()||names[0].toLowerCase()===names[1].toLowerCase())return warn('Enter a dog name and two distinct walker names.')
  const rename=(w:Walk)=>({...w,who:w.who===pair?names.join(' & '):names[people.indexOf(w.who)]||w.who})
- return save({...data,dog:get('dog'),people:names,walks:walks.map(rename),active:active&&rename(active)})}
+ return save({...data,dog:newDog,people:names,walks:walks.map(rename),active:active&&rename(active)})}
  if(!draft)return
  const parse=(k:string,t:number)=>get(k)===input(t)?t:+new Date(get(k))
  const start=parse('start',draft.start),end=parse('end',draft.end)
@@ -75,39 +82,39 @@ function App({link}:{link?:Link}){
  save({...data,active:panel==='finish'?undefined:active,walks:[{...draft,start,end,note:get('note'),who:get('who')},...rest]})
  }
  const titles:Record<string,string>={settings:'Your household',switch:'Who’s walking?',finish:'How was the walk?',edit:'Edit walk',add:'Log a past walk',cancel:'Cancel this walk?',delete:'Delete this walk?'}
- const alert=error&&<p role="alert">{error}</p>
+ const alert=error&&<p role="alert">{t(error)}</p>
  return <main>
- <header><div className="logo"><PawPrint fill="currentColor"/>WalkLog</div><div className="tools"><button className="person" aria-label={`Choose walkers: ${who}`} title={who} onClick={()=>show('switch')}>{avatar(who)}<span>{who}</span><ChevronDown size={16}/></button><button aria-label="Household settings" onClick={()=>show('settings')}><Settings2 size={20}/></button></div></header>
- {link?<div className="mode"><span>Shared · Updates every 5 seconds</span></div>:<><div className="mode"><span>{demo?'Demo · Sample walks':'My walks'} · This browser only</span><button onClick={change}>{demo?'Use my own log':'View demo'} <ArrowRight size={15}/></button></div>
- {client&&<button onClick={()=>{localStorage.setItem('walklog-cloud','yes');location.reload()}}>Open shared log</button>}</>}
+ <header><div className="logo"><PawPrint fill="currentColor"/>WalkLog</div><div className="tools"><button className="person" aria-label={t('Who’s walking?')+' '+display(who)} title={display(who)} onClick={()=>show('switch')}>{avatar(who)}<span>{display(who)}</span><ChevronDown size={16}/></button><button aria-label={t('Household settings')} onClick={()=>show('settings')}><Settings2 size={20}/></button></div></header>
+ {link?<div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
+ {client&&<button onClick={()=>{localStorage.setItem('walklog-cloud','yes');location.reload()}}>{t('Open shared log')}</button>}</>}
  {!panel&&alert}
  <section className="hero"><Park/><div className="copy">
- <div className="tag"><i/>{active?'Out for a walk':'At home'}</div>
- <h1>{active?dog+' is out':dog+'’s walks'}</h1>
- {active?<><strong className="timer">{timer(Math.max(0,Math.floor((now-active.start)/1000)))}</strong><p>With {active.who} since {day(active.start)!==day(now)&&date(active.start)+' '}{time(active.start)}</p></>:last?<p>Last walk with <strong>{last.who}</strong><br/>{label(last.end)} at {time(last.end)} · {duration(last.end-last.start)}</p>:<p>No walks yet. Ready to go?</p>}
- <div className="actions">{active?<><button className="primary" onClick={()=>form(active)}><Square size={15} fill="currentColor"/>Finish walk</button><button onClick={()=>show('cancel')}>Cancel</button></>:<button className="primary" onClick={start}><Footprints size={21}/>Start walk<ArrowRight size={19}/></button>}</div>
+ <div className="tag"><i/>{active?t('Out for a walk'):t('At home')}</div>
+ <h1>{t(active?'# is out':'#’s walks').replace('#',()=>display(dog))}</h1>
+ {active?<><strong className="timer">{timer(Math.max(0,Math.floor((now-active.start)/1000)))}</strong><p>{display(active.who)} · {day(active.start)!==day(now)&&date(active.start)+' '}{time(active.start)}</p></>:last?<p>{t('Last walk')} · <strong>{display(last.who)}</strong><br/>{label(last.end)} · {time(last.end)} · {duration(last.end-last.start)}</p>:<p>{t('No walks yet. Ready to go?')}</p>}
+ <div className="actions">{active?<><button className="primary" onClick={()=>form(active)}><Square size={15} fill="currentColor"/>{t('Finish walk')}</button><button onClick={()=>show('cancel')}>{t('Cancel')}</button></>:<button className="primary" onClick={start}><Footprints size={21}/>{t('Start walk')}<ArrowRight size={19}/></button>}</div>
  </div></section>
- <div className="grid"><section className="history"><div className="row"><h2>{filter===undefined?'Recent walks':label(filter)}</h2><button onClick={()=>form()}><Plus size={18}/>Log walk</button></div>
- {filter!==undefined&&<button onClick={()=>select(undefined)}>Show all seven days <X size={14}/></button>}
- {!list.length&&<div className="empty"><Footprints/><p>No walks logged {filter===undefined?'in the last seven days':'on this day'}.</p></div>}
- {list.map(w=><button className="entry" key={w.id} onClick={()=>form(w)}>{avatar(w.who)}<span><strong>{w.who} · {label(w.end)}</strong><small>{day(w.start)!==day(w.end)&&date(w.start)+' '}{time(w.start)} – {time(w.end)}</small>{w.note&&<em>{w.note}</em>}</span><span className="length">{duration(w.end-w.start)}</span><ChevronRight size={17}/></button>)}</section>
- <aside><h2><ChartNoAxesColumn size={22}/>Last 7 days</h2><div className="stats"><div><strong>{walks.filter(w=>w.end>=days[0]).length}</strong>Walks</div><div><strong>{Math.floor(week/3600000)}h {Math.floor(week/min)%60}m</strong>Time outside</div></div>
- <div className="bars">{days.map((d,i)=><button key={d} aria-label={date(d)+', '+Math.floor(sums[i]/min)+' minutes'} aria-pressed={filter===d} onClick={()=>select(filter===d?undefined:d)}><small>{Math.floor(sums[i]/min)}</small><span style={{height:4+80*sums[i]/Math.max(...sums,1)}}/>{new Date(d).toLocaleDateString('en',{weekday:'short'})}</button>)}</div>
- <p>Minutes per day · Tap a day to filter</p></aside></div>
- {panel&&<dialog aria-labelledby="title" onCancel={()=>show('')}><div className="row"><h2 id="title">{titles[panel]}</h2><button aria-label="Close" onClick={()=>show('')}><X/></button></div>
- {panel==='switch'?options.map((p,i)=><button key={p} className="entry" onClick={()=>{choose(i);show('')}}>{avatar(p)}<span>{p}{i===2&&<small>Walk together · Counts as one walk</small>}</span>{i===index&&<Check/>}</button>):panel==='cancel'||panel==='delete'?<><p>{panel==='cancel'?'The current timer will stop without saving.':'This entry will be removed from the log.'}</p><button className="danger" onClick={()=>save(panel==='cancel'?{...data,active:undefined}:{...data,walks:walks.filter(w=>w.id!==draft?.id)})}>{panel==='cancel'?'Discard walk':'Delete permanently'}</button></>:<form onSubmit={submit}>
- {panel==='settings'?<><p>Names apply to all walks in this log. Both profiles share this browser.</p>{[dog,...people].map((v,i)=><label key={i}>{['Dog’s name','First walker','Second walker'][i]}<input name={['dog','a','b'][i]} defaultValue={v} maxLength={20} required/></label>)}</>:draft&&<>
- <label>Who’s walking?<select name="who" defaultValue={draft.who}>{options.map(p=><option key={p}>{p}</option>)}</select></label>
- <label>Started<input name="start" type="datetime-local" defaultValue={input(draft.start)} required/></label>
- <label>Ended<input name="end" type="datetime-local" defaultValue={input(draft.end)} required/></label>
- <label>Note (optional)<textarea name="note" placeholder="Anything to remember?" defaultValue={draft.note} maxLength={240}/></label></>}
- <button className="primary"><Check size={18}/>{panel==='settings'?'Save names':'Save walk'}</button>
- {panel==='edit'&&<button type="button" className="danger" onClick={()=>show('delete')}><Trash2 size={17}/>Delete walk</button>}</form>}{alert}</dialog>}
+ <div className="grid"><section className="history"><div className="row"><h2>{filter===undefined?t('Recent walks'):label(filter)}</h2><button onClick={()=>form()}><Plus size={18}/>{t('Log walk')}</button></div>
+ {filter!==undefined&&<button onClick={()=>select(undefined)}>{t('Show all seven days')} <X size={14}/></button>}
+ {!list.length&&<div className="empty"><Footprints/><p>{t(filter===undefined?'No walks this week':'No walks this day')}</p></div>}
+ {list.map(w=><button className="entry" key={w.id} onClick={()=>form(w)}>{avatar(w.who)}<span><strong>{display(w.who)} · {label(w.end)}</strong><small>{day(w.start)!==day(w.end)&&date(w.start)+' '}{time(w.start)} – {time(w.end)}</small>{w.note&&<em>{!link&&demo&&['Met a new friend at the park.','Took the quiet route by the river.'].includes(w.note)?t(w.note):w.note}</em>}</span><span className="length">{duration(w.end-w.start)}</span><ChevronRight size={17}/></button>)}</section>
+ <aside><h2><ChartNoAxesColumn size={22}/>{t('Last 7 days')}</h2><div className="stats"><div><strong>{walks.filter(w=>w.end>=days[0]).length}</strong>{t('Walks')}</div><div><strong>{Math.floor(week/3600000)} {t('h')} {Math.floor(week/min)%60} {t('min')}</strong>{t('Time outside')}</div></div>
+ <div className="bars">{days.map((d,i)=><button key={d} aria-label={date(d)+', '+Math.floor(sums[i]/min)+ ' '+t('min')} aria-pressed={filter===d} onClick={()=>select(filter===d?undefined:d)}><small>{Math.floor(sums[i]/min)}</small><span style={{height:4+80*sums[i]/Math.max(...sums,1)}}/>{new Date(d).toLocaleDateString(lang,{weekday:'short'})}</button>)}</div>
+ <p>{t('Minutes per day · Tap a day to filter')}</p></aside></div>
+ {panel&&<dialog aria-labelledby="title" onCancel={()=>show('')}><div className="row"><h2 id="title">{t(titles[panel])}</h2><button aria-label={t('Close')} onClick={()=>show('')}><X/></button></div>
+ {panel==='switch'?options.map((p,i)=><button key={p} className="entry" onClick={()=>{choose(i);show('')}}>{avatar(p)}<span>{display(p)}{i===2&&<small>{t('Walk together · Counts as one walk')}</small>}</span>{i===index&&<Check/>}</button>):panel==='cancel'||panel==='delete'?<><p>{panel==='cancel'?t('The current timer will stop without saving.'):t('This entry will be removed from the log.')}</p><button className="danger" onClick={()=>save(panel==='cancel'?{...data,active:undefined}:{...data,walks:walks.filter(w=>w.id!==draft?.id)})}>{panel==='cancel'?t('Discard walk'):t('Delete permanently')}</button></>:<form onSubmit={submit}>
+ {panel==='settings'?<><p>{t('Names apply to all walks in this log. Both profiles share this browser.')}</p>{[dog,...people].map((v,i)=><label key={i}>{t(['Dog’s name','First walker','Second walker'][i])}<input name={['dog','a','b'][i]} defaultValue={display(v)} maxLength={20} required/></label>)}</>:draft&&<>
+ <label>{t('Who’s walking?')}<select name="who" defaultValue={draft.who}>{options.map(p=><option key={p} value={p}>{display(p)}</option>)}</select></label>
+ <label>{t('Started')}<input name="start" type="datetime-local" defaultValue={input(draft.start)} required/></label>
+ <label>{t('Ended')}<input name="end" type="datetime-local" defaultValue={input(draft.end)} required/></label>
+ <label>{t('Note (optional)')}<textarea name="note" placeholder={t('Anything to remember?')} defaultValue={draft.note} maxLength={240}/></label></>}
+ <button className="primary"><Check size={18}/>{panel==='settings'?t('Save names'):t('Save walk')}</button>
+ {panel==='edit'&&<button type="button" className="danger" onClick={()=>show('delete')}><Trash2 size={17}/>{t('Delete walk')}</button>}</form>}{alert}</dialog>}
  </main>}
 import {Component} from 'react'
 class Guard extends Component{
  state={failed:false}
  static getDerivedStateFromError(){return {failed:true}}
- render(){return this.state.failed?<main><h1>Storage unavailable</h1>Allow browser storage and reload WalkLog.</main>:client&&(localStorage.getItem('walklog-cloud')==='yes'||(location.protocol==='https:'&&localStorage.getItem('walklog-cloud')!=='no'))?<Cloud render={link=><App link={link}/>}/>:<App/>}
+ render(){return this.state.failed?<main>WalkLog · Browser storage unavailable.</main>:<Language>{client&&(localStorage.getItem('walklog-cloud')==='yes'||(location.protocol==='https:'&&localStorage.getItem('walklog-cloud')!=='no'))?<Cloud render={link=><App link={link}/>}/>:<App/>}</Language>}
 }
 createRoot(document.getElementById('root')!).render(<Guard/>)
