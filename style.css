@@ -115,3 +115,16 @@ button:disabled{opacity:.55;cursor:wait}
 .award span{flex:1}
 .award[data-done=true]{background:#fff1d3;color:#764719}
 .progress h3{margin-top:20px}
+.mapTools,.gpsBar{display:flex;align-items:center;justify-content:center;gap:6px 15px;flex-wrap:wrap}
+.mapTools button,.gpsBar button,.routeBtn{font-size:14px;color:#155847;gap:6px}
+.weather{flex-wrap:wrap}
+.gpsBar,.routeBtn,.gpsChoice button,.gpxInput{background:#e5f1ea;border-radius:16px;padding:10px 14px;margin:10px auto;width:100%}
+.gpsBar p,.gpsBar small,.gpsChoice p{font-size:14px;line-height:1.45}
+.gpsBar small{text-align:center;width:100%}
+.gpsChoice .primary{background:#155847}
+.routeView{margin:12px 0;text-align:center}
+.routeView svg{display:block;width:100%;background:#e9eee5;border-radius:16px;overflow:hidden}
+.routeView a{display:block;text-align:right;color:#155847;font-size:12px;margin:5px}
+.gpxInput{display:block;cursor:pointer;text-align:center;position:relative}
+.gpxInput input{position:absolute;inset:0;opacity:0;margin:0}
+.gpxInput:focus-within{outline:2px solid #155847}

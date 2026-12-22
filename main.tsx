@@ -1,3 +1,5 @@
+import {useRecorder,readRoute,routeKey,RouteMap,lengthLabel,parseGPX,type Track} from './Route'
+import {MapPinned} from 'lucide-react'
 import {Progress} from './Progress'
 import {usePark} from './Weather'
 import {spitz,type PupStyle} from './Pup'
@@ -44,6 +46,21 @@ function App({link}:{link?:Link}){
  const [panel,open]=useState(''),[draft,edit]=useState<Walk>(),[error,warn]=useState(''),[filter,select]=useState<number>()
  useEffect(()=>{if(link&&link.doc.body!==data){const changed=JSON.stringify(data)!==JSON.stringify(link.doc.body);set(link.doc.body);if(changed){open('');if(panel)warn('Shared log updated on the other device.')}}},[link?.doc.body])
  const {people,dog,active,walks}=data,pair=people.join(' & '),options=[...people,pair],who=options[index],demo=mode==='demo'
+ const gps=useRecorder(active?.id)
+ const [pref,setPref]=useState(()=>localStorage.getItem('walklog-location'))
+ const [map,view]=useState<Track>()
+ const [revision,refreshMaps]=useState(0)
+ const maps=useMemo(()=>new Map(walks.map(w=>[w.id,readRoute(w.id)] as const).filter(([,r])=>r)),[walks,revision])
+ function preference(value:string){
+ localStorage.setItem('walklog-location',value);setPref(value)
+ if(value==='never')gps.discard()
+ show('')
+ }
+ function offer(){
+ if(!localStorage.getItem('walklog-location')&&!sessionStorage.getItem('wlLater')&&!document.querySelector('dialog[open]')){
+ sessionStorage.setItem('wlLater','1');show('location')
+ }
+ }
  const examples:Record<string,string[]>={Anna:['Anna','Анна','Anna','安娜','アンナ'],Max:['Max','Макс','Max','马克斯','マックス'],Bonnie:['Bonnie','Бонні','Bonnie','邦妮','ボニー']}
  const display=(n:string):string=>n===pair?people.map(display).join(join):data.aliases?.[n]?.[locale]??(!link&&demo?examples[n]?.[locale]:undefined)??n
  function avatar(name:string){
@@ -61,18 +78,31 @@ function App({link}:{link?:Link}){
  useEffect(()=>{if(panel){const d=document.querySelector<HTMLDialogElement>('main > dialog')!;d.showModal();return()=>d.close()}},[panel])
  function show(s:string){warn('');open(s)}
  async function save(d:Data){
+ function after(){
+ if(panel==='delete'&&draft)localStorage.removeItem(routeKey(draft.id))
+ if((panel==='finish'||panel==='edit')&&draft){
+ try{
+ if(map)localStorage.setItem(routeKey(draft.id),JSON.stringify(map))
+ else localStorage.removeItem(routeKey(draft.id))
+ }catch{warn('gpsStorage')}
+ }
+ refreshMaps(n=>n+1)
+ }
  if(link){
  if(new TextEncoder().encode(JSON.stringify(d)).length>455000&&d.photo&&d.photo!==data.photo){warn('photoFull');return}
  if(link.blocked||data!==link.doc.body){warn('Wait for sync and try again.');return}
- if(await link.write(d)){set(d);show('');select(undefined);tick(Date.now())}
+ if(await link.write(d)){set(d);show('');select(undefined);tick(Date.now());after()}
  else warn('Save not confirmed. Close this window and check the shared log.')
  return}
  try{const v=load(mode);if(JSON.stringify(v)!==JSON.stringify(data)){set(v);open('');warn('The log changed. Please try again.');return}
- localStorage.setItem(key+mode,JSON.stringify(d));set(d);select(undefined);show('');tick(Date.now())}catch{warn('Could not save. Please check browser storage.')}}
+ localStorage.setItem(key+mode,JSON.stringify(d));set(d);select(undefined);show('');tick(Date.now());after()}catch{warn('Could not save. Please check browser storage.')}}
  function change(){
  try{const m=demo?'personal':'demo',next=load(m);localStorage.setItem(key+'mode',m);setMode(m);set(next);choose(0);select(undefined);show(demo&&!next.walks.length&&!next.active?'settings':'')}catch{warn('Browser storage unavailable.')}}
  function start(){const start=Date.now();save({...data,active:{id:uid(),who,start,end:0,note:''}})}
- function form(w?:Walk){const end=Date.now();edit(w?{...w,end:w.end||end}:{id:uid(),start:end-20*min,end,who,note:''});show(w?(w.end?'edit':'finish'):'add')}
+ function form(w?:Walk){
+ if(w&&!w.end)gps.stop()
+ view(w?(w.end?maps.get(w.id):gps.track):undefined)
+ const end=Date.now();edit(w?{...w,end:w.end||end}:{id:uid(),start:end-20*min,end,who,note:''});show(w?(w.end?'edit':'finish'):'add')}
  function submit(e:React.FormEvent<HTMLFormElement>){
  e.preventDefault();const fields=new FormData(e.currentTarget),get=(k:string)=>String(fields.get(k)||'').trim()
  if(panel==='settings'){
@@ -101,7 +131,7 @@ function App({link}:{link?:Link}){
  const alert=error&&<p role="alert">{t(error)}</p>
  return <main>
  <header><div className="logo"><PawPrint fill="currentColor"/>WalkLog</div><div className="tools"><button className="person" aria-label={t('Who’s walking?')+' '+display(who)} title={display(who)} onClick={()=>show('switch')}>{avatar(who)}<span>{display(who)}</span><ChevronDown size={16}/></button><button aria-label={t('Household settings')} onClick={()=>show('settings')}><Settings2 size={20}/></button></div></header>
- {link?<><div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div><Reminders onPlan={setPlan}/></>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
+ {link?<><div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div><Reminders offer={offer} onPlan={setPlan}/></>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
  {client&&<button onClick={()=>{localStorage.setItem('walklog-cloud','yes');location.reload()}}>{t('Open shared log')}</button>}</>}
  {!panel&&alert}
  <section className="hero" data-sky={sky.phase}><Park sky={sky} livePose={livePose} pup={pup} photo={portrait}/><button className="photoButton" aria-label={t(portrait?'editPhoto':'addPhoto')+' · '+display(dog)} onClick={()=>show('photo')}><Camera size={18}/>{t(portrait?'editPhoto':'addPhoto')}</button><div className="copy">
@@ -110,17 +140,29 @@ function App({link}:{link?:Link}){
  {active?<><strong className="timer">{timer(Math.max(0,Math.floor((now-active.start)/1000)))}</strong><p>{display(active.who)} · {day(active.start)!==day(now)&&date(active.start)+' '}{time(active.start)}</p></>:last?<p>{t('Last walk')} · <strong>{display(last.who)}</strong><br/>{label(last.end)} · {time(last.end)} · {duration(last.end-last.start)}</p>:<p>{t('No walks yet. Ready to go?')}</p>}
  <div className="actions">{active?<><button className="primary" onClick={()=>form(active)}><Square size={15} fill="currentColor"/>{t('Finish walk')}</button><button onClick={()=>show('cancel')}>{t('Cancel')}</button></>:<button className="primary" onClick={start}><Footprints size={21}/>{t('Start walk')}<ArrowRight size={19}/></button>}</div>
  </div></section>
- {sky.control(()=>show('weather'))}
+ {active&&(pref==='open'?gps.control:<button className="routeBtn" onClick={()=>show('location')}>{t(pref?'gpsPref':'gpsStart')}</button>)}
+ <div className="mapTools">{sky.control(()=>show('weather'))}<button onClick={()=>show('routes')}><MapPinned size={17}/>{t('allRoutes')} · {maps.size}</button></div>
  <div className="grid"><section className="history"><div className="row"><h2>{filter===undefined?t('Recent walks'):label(filter)}</h2><button onClick={()=>form()}><Plus size={18}/>{t('Log walk')}</button></div>
  {filter!==undefined&&<button onClick={()=>select(undefined)}>{t('Show all seven days')} <X size={14}/></button>}
  {!list.length&&<div className="empty"><Footprints/><p>{t(filter===undefined?'No walks this week':'No walks this day')}</p></div>}
- {list.map(w=><button className="entry" key={w.id} onClick={()=>form(w)}>{avatar(w.who)}<span><strong>{display(w.who)} · {label(w.end)}</strong><small>{day(w.start)!==day(w.end)&&date(w.start)+' '}{time(w.start)} – {time(w.end)}</small>{w.note&&<em>{!link&&demo&&['Met a new friend at the park.','Took the quiet route by the river.'].includes(w.note)?t(w.note):w.note}</em>}</span><span className="length">{duration(w.end-w.start)}</span><ChevronRight size={17}/></button>)}</section>
+ {list.map(w=><button className="entry" key={w.id} onClick={()=>form(w)}>{avatar(w.who)}<span><strong>{display(w.who)} · {label(w.end)}</strong><small>{day(w.start)!==day(w.end)&&date(w.start)+' '}{time(w.start)} – {time(w.end)}</small>{maps.has(w.id)&&<small>GPS · {lengthLabel(maps.get(w.id)!)}</small>}{w.note&&<em>{!link&&demo&&['Met a new friend at the park.','Took the quiet route by the river.'].includes(w.note)?t(w.note):w.note}</em>}</span><span className="length">{duration(w.end-w.start)}</span><ChevronRight size={17}/></button>)}</section>
  <aside><h2><ChartNoAxesColumn size={22}/>{t('Last 7 days')}</h2><div className="stats"><div><strong>{walks.filter(w=>w.end>=days[0]).length}</strong>{t('Walks')}</div><div><strong>{Math.floor(week/3600000)} {t('h')} {Math.floor(week/min)%60} {t('min')}</strong>{t('Time outside')}</div></div>
  <div className="bars">{days.map((d,i)=><button key={d} aria-label={date(d)+', '+Math.floor(sums[i]/min)+ ' '+t('min')} aria-pressed={filter===d} onClick={()=>select(filter===d?undefined:d)}><small>{Math.floor(sums[i]/min)}</small><span style={{height:4+80*sums[i]/Math.max(...sums,1)}}/>{new Date(d).toLocaleDateString(lang,{weekday:'short'})}</button>)}</div>
  <p>{t('Minutes per day · Tap a day to filter')}</p><button className="monthLink" onClick={()=>show('progress')}>{t('monthView')}<ChevronRight size={17}/></button></aside></div>
  {panel&&<dialog aria-labelledby="title" onCancel={()=>show('')}><div className="row"><h2 id="title">{t(titles[panel])}</h2><button aria-label={t('Close')} onClick={()=>show('')}><X/></button></div>
- {panel==='progress'?<Progress data={data} now={now} display={display}/>:panel==='weather'?sky.settings(()=>show('')):panel==='photo'?<Photo livePose={livePose} saveError={error} pup={pup} daisy={daisy} current={portrait} shared={!!link} busy={!!link?.blocked} save={(photo,style)=>save({...data,photo,pup:style??null})}/>:panel==='switch'?options.map((p,i)=><button key={p} className="entry" onClick={()=>{choose(i);show('')}}>{avatar(p)}<span>{display(p)}{i===2&&<small>{t('Walk together · Counts as one walk')}</small>}</span>{i===index&&<Check/>}</button>):panel==='cancel'||panel==='delete'?<><p>{panel==='cancel'?t('The current timer will stop without saving.'):t('This entry will be removed from the log.')}</p><button className="danger" onClick={()=>save(panel==='cancel'?{...data,active:undefined}:{...data,walks:walks.filter(w=>w.id!==draft?.id)})}>{panel==='cancel'?t('Discard walk'):t('Delete permanently')}</button></>:<form onSubmit={submit}>
+ {panel==='location'?<div className="gpsChoice">
+ <p>{t('gpsWhy')}</p><p>{t('gpsInfo')}</p>
+ <button className="primary" onClick={()=>preference('open')}>{t('gpsWhen')}{pref==='open'?' ✓':''}</button>
+ <button onClick={()=>preference('never')}>{t('gpsNever')}{pref==='never'?' ✓':''}</button></div>
+ :panel==='routes'?<div className="gpsChoice">
+ <p>{t('gpsLocal')}</p><button onClick={()=>show('location')}>{t('gpsPref')} · {t(pref==='open'?'gpsWhen':'gpsNever')}</button>
+ {!maps.size&&<p>{t('noRoutes')}</p>}
+ {sorted.filter(w=>maps.has(w.id)).map(w=><button className="entry" key={w.id} onClick={()=>form(w)}><MapPinned size={18}/><span>{date(w.end)} · {time(w.start)}<small>{display(w.who)}</small></span>{lengthLabel(maps.get(w.id)!)}</button>)}
+ </div>:panel==='progress'?<Progress data={data} now={now} display={display}/>:panel==='weather'?sky.settings(()=>show('')):panel==='photo'?<Photo livePose={livePose} saveError={error} pup={pup} daisy={daisy} current={portrait} shared={!!link} busy={!!link?.blocked} save={(photo,style)=>save({...data,photo,pup:style??null})}/>:panel==='switch'?options.map((p,i)=><button key={p} className="entry" onClick={()=>{choose(i);show('')}}>{avatar(p)}<span>{display(p)}{i===2&&<small>{t('Walk together · Counts as one walk')}</small>}</span>{i===index&&<Check/>}</button>):panel==='cancel'||panel==='delete'?<><p>{panel==='cancel'?t('The current timer will stop without saving.'):t('This entry will be removed from the log.')}</p><button className="danger" onClick={()=>save(panel==='cancel'?{...data,active:undefined}:{...data,walks:walks.filter(w=>w.id!==draft?.id)})}>{panel==='cancel'?t('Discard walk'):t('Delete permanently')}</button></>:<form onSubmit={submit}>
  {panel==='settings'?<><p>{t('Names apply to all walks in this log. Both profiles share this browser.')}</p>{[dog,...people].map((v,i)=><label key={i}>{t(['Dog’s name','First walker','Second walker'][i])}<input name={['dog','a','b'][i]} defaultValue={display(v)} maxLength={20} required/></label>)}</>:draft&&<>
+ {map?<><RouteMap track={map}/><button className="routeBtn" type="button" onClick={()=>{if(confirm(t('gpsConfirm')))view(undefined)}}>{t('gpsDelete')}</button></>:<>
+ {panel==='finish'&&gps.started&&<p>{t('gpsShort')}</p>}
+ <label className="gpxInput">{t('importGPS')}<input type="file" accept=".gpx,application/gpx+xml" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;e.target.value='';try{view(await parseGPX(f));warn('')}catch{warn('badGPS')}}}/></label></>}
  <label>{t('Who’s walking?')}<select name="who" defaultValue={draft.who}>{options.map(p=><option key={p} value={p}>{display(p)}</option>)}</select></label>
  <label>{t('Started')}<input name="start" type="datetime-local" defaultValue={input(draft.start)} required/></label>
  <label>{t('Ended')}<input name="end" type="datetime-local" defaultValue={input(draft.end)} required/></label>
