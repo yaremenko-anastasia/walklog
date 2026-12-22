@@ -3,6 +3,9 @@ import {Globe2} from 'lucide-react'
 const langs=['en','uk','vi','zh-Hans','ja']
 const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
 const table:Record<string,string[]>={
+autoPose:['Automatic pose','Автоматична поза','Tư thế tự động','自动姿势','自動ポーズ'],
+poseRule:['Runs on walks, rests for an hour, stands at walk time and sits otherwise. Tap a pose to fix it.','На прогулянці біжить, потім годину відпочиває. За розкладом встає, решту часу сидить. Торкнися пози, щоб її зафіксувати.','Chạy khi đi dạo, nghỉ một giờ, đứng khi đến lịch và ngồi lúc khác. Chạm để cố định.','散步时跑，之后休息一小时，到点站起，平时坐着。轻点可固定姿势。','散歩中は走り、散歩後は1時間休み、予定時刻に立ち、普段は座ります。タップで固定。'],
+fixedPose:['This pose stays until you change it.','Обрана поза залишатиметься постійною.','Giữ tư thế đã chọn.','保持所选姿势。','選んだポーズで固定します。'],
 poseTab:['Pose','Поза','Dáng','姿势','ポーズ'],
 poseSit:['Sitting','Сидить','Ngồi','坐着','おすわり'],
 poseStand:['Standing','Стоїть','Đứng','站立','立つ'],

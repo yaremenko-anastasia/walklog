@@ -1,4 +1,6 @@
 import {spitz,type PupStyle} from './Pup'
+import {activityPose,type Schedule} from './activity'
+import {useMemo} from 'react'
 import {Reminders} from "./Reminders"
 import {Photo,validPhoto} from './Photo'
 import {Language,useLocale} from './i18n'
@@ -85,6 +87,10 @@ function App({link}:{link?:Link}){
  if(rest.some(w=>start<w.end&&end>w.start)||(active&&panel!=='finish'&&end>active.start))return warn('These times overlap another walk.')
  save({...data,active:panel==='finish'?undefined:active,walks:[{...draft,start,end,note:get('note'),who:get('who')},...rest]})
  }
+ const [plan,setPlan]=useState<Schedule>()
+ const minute=Math.floor(now/60000)
+ const due=useMemo(()=>activityPose(minute*60000,false,undefined,plan),[minute,plan])
+ const livePose=activityPose(now,!!active,last?.end)||due
  const portrait=validPhoto(data.photo)
  const daisy=[dog,...(data.aliases?.[dog]??[])].some(v=>/^(daisy|дейзі|デイジー|黛西)$/i.test(v.trim()))
  const pup=data.pup===undefined&&daisy&&!portrait?.startsWith('data:image/jpeg')?spitz:data.pup??undefined
@@ -92,10 +98,10 @@ function App({link}:{link?:Link}){
  const alert=error&&<p role="alert">{t(error)}</p>
  return <main>
  <header><div className="logo"><PawPrint fill="currentColor"/>WalkLog</div><div className="tools"><button className="person" aria-label={t('Who’s walking?')+' '+display(who)} title={display(who)} onClick={()=>show('switch')}>{avatar(who)}<span>{display(who)}</span><ChevronDown size={16}/></button><button aria-label={t('Household settings')} onClick={()=>show('settings')}><Settings2 size={20}/></button></div></header>
- {link?<><div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div><Reminders/></>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
+ {link?<><div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div><Reminders onPlan={setPlan}/></>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
  {client&&<button onClick={()=>{localStorage.setItem('walklog-cloud','yes');location.reload()}}>{t('Open shared log')}</button>}</>}
  {!panel&&alert}
- <section className="hero"><Park pup={pup} photo={portrait}/><button className="photoButton" aria-label={t(portrait?'editPhoto':'addPhoto')+' · '+display(dog)} onClick={()=>show('photo')}><Camera size={18}/>{t(portrait?'editPhoto':'addPhoto')}</button><div className="copy">
+ <section className="hero"><Park livePose={livePose} pup={pup} photo={portrait}/><button className="photoButton" aria-label={t(portrait?'editPhoto':'addPhoto')+' · '+display(dog)} onClick={()=>show('photo')}><Camera size={18}/>{t(portrait?'editPhoto':'addPhoto')}</button><div className="copy">
  <div className="tag"><i/>{active?t('Out for a walk'):t('At home')}</div>
  <h1>{t(active?'# is out':'#’s walks').replace('#',()=>display(dog))}</h1>
  {active?<><strong className="timer">{timer(Math.max(0,Math.floor((now-active.start)/1000)))}</strong><p>{display(active.who)} · {day(active.start)!==day(now)&&date(active.start)+' '}{time(active.start)}</p></>:last?<p>{t('Last walk')} · <strong>{display(last.who)}</strong><br/>{label(last.end)} · {time(last.end)} · {duration(last.end-last.start)}</p>:<p>{t('No walks yet. Ready to go?')}</p>}
@@ -109,7 +115,7 @@ function App({link}:{link?:Link}){
  <div className="bars">{days.map((d,i)=><button key={d} aria-label={date(d)+', '+Math.floor(sums[i]/min)+ ' '+t('min')} aria-pressed={filter===d} onClick={()=>select(filter===d?undefined:d)}><small>{Math.floor(sums[i]/min)}</small><span style={{height:4+80*sums[i]/Math.max(...sums,1)}}/>{new Date(d).toLocaleDateString(lang,{weekday:'short'})}</button>)}</div>
  <p>{t('Minutes per day · Tap a day to filter')}</p></aside></div>
  {panel&&<dialog aria-labelledby="title" onCancel={()=>show('')}><div className="row"><h2 id="title">{t(titles[panel])}</h2><button aria-label={t('Close')} onClick={()=>show('')}><X/></button></div>
- {panel==='photo'?<Photo saveError={error} pup={pup} daisy={daisy} current={portrait} shared={!!link} busy={!!link?.blocked} save={(photo,style)=>save({...data,photo,pup:style??null})}/>:panel==='switch'?options.map((p,i)=><button key={p} className="entry" onClick={()=>{choose(i);show('')}}>{avatar(p)}<span>{display(p)}{i===2&&<small>{t('Walk together · Counts as one walk')}</small>}</span>{i===index&&<Check/>}</button>):panel==='cancel'||panel==='delete'?<><p>{panel==='cancel'?t('The current timer will stop without saving.'):t('This entry will be removed from the log.')}</p><button className="danger" onClick={()=>save(panel==='cancel'?{...data,active:undefined}:{...data,walks:walks.filter(w=>w.id!==draft?.id)})}>{panel==='cancel'?t('Discard walk'):t('Delete permanently')}</button></>:<form onSubmit={submit}>
+ {panel==='photo'?<Photo livePose={livePose} saveError={error} pup={pup} daisy={daisy} current={portrait} shared={!!link} busy={!!link?.blocked} save={(photo,style)=>save({...data,photo,pup:style??null})}/>:panel==='switch'?options.map((p,i)=><button key={p} className="entry" onClick={()=>{choose(i);show('')}}>{avatar(p)}<span>{display(p)}{i===2&&<small>{t('Walk together · Counts as one walk')}</small>}</span>{i===index&&<Check/>}</button>):panel==='cancel'||panel==='delete'?<><p>{panel==='cancel'?t('The current timer will stop without saving.'):t('This entry will be removed from the log.')}</p><button className="danger" onClick={()=>save(panel==='cancel'?{...data,active:undefined}:{...data,walks:walks.filter(w=>w.id!==draft?.id)})}>{panel==='cancel'?t('Discard walk'):t('Delete permanently')}</button></>:<form onSubmit={submit}>
  {panel==='settings'?<><p>{t('Names apply to all walks in this log. Both profiles share this browser.')}</p>{[dog,...people].map((v,i)=><label key={i}>{t(['Dog’s name','First walker','Second walker'][i])}<input name={['dog','a','b'][i]} defaultValue={display(v)} maxLength={20} required/></label>)}</>:draft&&<>
  <label>{t('Who’s walking?')}<select name="who" defaultValue={draft.who}>{options.map(p=><option key={p} value={p}>{display(p)}</option>)}</select></label>
  <label>{t('Started')}<input name="start" type="datetime-local" defaultValue={input(draft.start)} required/></label>

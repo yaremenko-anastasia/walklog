@@ -12,7 +12,7 @@ const limit=100000
 export function validPhoto(v?:string){
  return typeof v==='string' && v.length<=limit && (/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(v)||/^data:image\/png;base64,iVBORw0KGgo[a-zA-Z0-9+/]+=*$/.test(v))?v:undefined
 }
-export function Photo({saveError,current,save,shared,busy,pup,daisy}:{saveError:string,pup?:PupStyle,daisy:boolean,current?:string,save:(photo?:string,style?:PupStyle)=>Promise<void>,shared:boolean,busy:boolean}){
+export function Photo({livePose,saveError,current,save,shared,busy,pup,daisy}:{livePose:number,saveError:string,pup?:PupStyle,daisy:boolean,current?:string,save:(photo?:string,style?:PupStyle)=>Promise<void>,shared:boolean,busy:boolean}){
  const {t,i}=useLocale()
  function named(b:string){return i===1?ukBreeds[breeds.indexOf(b)]||b:b}
  function applyBreed(base:PupStyle,breed:string){
@@ -27,7 +27,7 @@ export function Photo({saveError,current,save,shared,busy,pup,daisy}:{saveError:
  try{const picked=await sampleDog(src)
  const breed=await identify(src,source).catch(()=>'')
  const base=daisy&&picked.coat===spitz.coat&&!breed?spitz:picked
- change({...applyBreed(base,breed),pose:draft?.pose,hat:draft?.hat,outfit:draft?.outfit,glasses:draft?.glasses,accent:draft?.accent});preview(src)}
+ change({...applyBreed(base,breed),autoPose:draft?.autoPose,pose:draft?.pose,hat:draft?.hat,outfit:draft?.outfit,glasses:draft?.glasses,accent:draft?.accent});preview(src)}
  catch{warn('format')}finally{load(false)}
  }
  const [park,mode]=useState(false),[result,preview]=useState('')
@@ -74,21 +74,21 @@ export function Photo({saveError,current,save,shared,busy,pup,daisy}:{saveError:
  if(remove)return <div className="photoEdit"><p>{t('removePrompt')}</p><button className="danger" disabled={busy} onClick={()=>save()}>{t('removePhoto')}</button><button onClick={()=>ask(false)}>{t('Cancel')}</button></div>
  return <div className="photoEdit">
  <p>{t(shared?'photoShared':'photoLocal')}</p>
- {!source&&pup&&<div className="scene"><Park pup={pup}/></div>}
+ {!source&&pup&&<div className="scene"><Park livePose={livePose} pup={pup}/></div>}
  {!source&&<button className="primary" disabled={loading||busy} onClick={()=>{
  if(!draft&&current?.startsWith('data:image/png'))void draw(current)
  else change(draft??(daisy?spitz:{...spitz,coat:'#c97d42',ears:'#77452f',drop:true,fluffy:false}))
  }}>{t(loading?'processing':pup?'studio':'makeAvatar')}</button>}
  {current&&!source&&current.startsWith('data:image/jpeg')&&<button onClick={async()=>{const img=new Image();img.src=current;await img.decode();set(img);mode(true)}}>{t('detectDog')}</button>}
  <input hidden ref={input} type="file" accept="image/*" onChange={e=>{void pick(e.target.files?.[0]);e.target.value=''}}/>
-  {look&&<Studio error={saveError||error} look={look} change={change} back={()=>{keep(look);change(undefined)}} save={()=>save(result||current,look)} busy={busy||loading}>
+  {look&&<Studio livePose={livePose} error={saveError||error} look={look} change={change} back={()=>{keep(look);change(undefined)}} save={()=>save(result||current,look)} busy={busy||loading}>
  <label className="breed">{t('breedGuess')}<select value={look.breed||''} disabled={loading} onChange={e=>change(applyBreed(look,e.target.value))}>
  <option value="">{t('mixedDog')}</option>
  {[...breeds].sort((a,b)=>named(a).localeCompare(named(b))).map(b=><option key={b} value={b}>{named(b)}</option>)}</select></label>
  {!source&&current?.startsWith('data:image/png')&&<button disabled={loading} onClick={()=>draw(current)}>{t(loading?'processing':'detectDog')}</button>}
  </Studio>}
  {source?<><div className="choices">{[false,true].map(v=><button key={String(v)} disabled={loading} aria-pressed={park===v} onClick={()=>{mode(v);warn('')}}>{t(v?'makeAvatar':'portrait')}</button>)}</div>
- {park?<>{result?<><div className="scene"><Park photo={result} pup={draft}/></div><button className="primary" onClick={()=>draft?change(draft):draw(result)}>{t('studio')}</button></>:<>
+ {park?<>{result?<><div className="scene"><Park livePose={livePose} photo={result} pup={draft}/></div><button className="primary" onClick={()=>draft?change(draft):draw(result)}>{t('studio')}</button></>:<>
  <p>{t(loading?'processing':'tapDog')}</p>
  <button className="pickDog" disabled={loading} aria-label={t('tapDog')} onClick={e=>{
  const box=e.currentTarget.getBoundingClientRect()
@@ -104,7 +104,7 @@ export function Photo({saveError,current,save,shared,busy,pup,daisy}:{saveError:
  if(h>side)top(clamp(d.t-(e.clientY-d.y)*ratio/(h-side)))}}/>
  <label>{t('zoom')}<input type="range" min="1" max="3" step=".01" value={zoom} onChange={e=>scale(+e.target.value)}/></label>
  {([[w,x,left,'horizontal'],[h,y,top,'vertical']] as const).map(([size,v,fn,key])=>size>side+.01&&<label key={key}>{t(key)}<input type="range" min="0" max="1" step=".01" value={v} onChange={e=>fn(+e.target.value)}/></label>)}
- <button className="primary" disabled={busy||loading} onClick={commit}><Check size={18}/>{t('savePhoto')}</button></>}</>:pup?null:current?.startsWith('data:image/png')?<div className="scene"><Park photo={current}/></div>:current?<img src={current} alt={t('photo')}/>:<Camera size={50}/>}
+ <button className="primary" disabled={busy||loading} onClick={commit}><Check size={18}/>{t('savePhoto')}</button></>}</>:pup?null:current?.startsWith('data:image/png')?<div className="scene"><Park livePose={livePose} photo={current}/></div>:current?<img src={current} alt={t('photo')}/>:<Camera size={50}/>}
  {error&&<p role="alert">{t(error)}</p>}
  <button className="pickSource" disabled={busy||loading} onClick={()=>input.current?.click()}><ImagePlus size={19}/>{t(loading?'loadingPhoto':source||current?'replacePhoto':'pickPhoto')}</button>
  {!source&&!look&&current&&pup&&<button disabled={busy} onClick={()=>save(current)}>{t('showOriginal')}</button>}

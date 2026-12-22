@@ -90,3 +90,6 @@ button:disabled{opacity:.55;cursor:wait}
 .poseGrid button[aria-pressed=true]{border-color:#155847;background:#e4f2e8}
 .poseGrid svg{display:block;width:100%;height:auto}
 @media(max-width:370px){.studioTabs button,.poseGrid button{font-size:11px}.studioTabs svg{width:14px}}
+.photoEdit label.autoPose{justify-content:flex-start;gap:9px;font-size:15px;margin:0}
+.autoPose input{width:21px;height:21px;accent-color:#155847;margin:0}
+.photoEdit p.poseNote{font-size:13px;line-height:1.35;margin:7px 0 10px}

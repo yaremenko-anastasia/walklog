@@ -1,5 +1,5 @@
 import {traits} from './breed'
-export type PupStyle={pose?:number,breed?:string,eyes?:number,muzzle?:number,outfit?:number,hat?:number,glasses?:number,accent?:string,coat:string,ears:string,bib:string,fluffy:boolean,drop:boolean,blaze:boolean}
+export type PupStyle={autoPose?:boolean,pose?:number,breed?:string,eyes?:number,muzzle?:number,outfit?:number,hat?:number,glasses?:number,accent?:string,coat:string,ears:string,bib:string,fluffy:boolean,drop:boolean,blaze:boolean}
 export const spitz:PupStyle={coat:'#302e38',ears:'#25242e',bib:'#eeddd0',fluffy:true,drop:false,blaze:false}
 const hex=(n:number)=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0')
 function tint(c:string,n:number){

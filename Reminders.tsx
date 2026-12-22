@@ -5,7 +5,8 @@ import {useLocale} from './i18n'
 
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
 const defaults=['08:00','19:00','13:00','22:00','06:00','10:00','16:00','21:00']
-export function Reminders(){
+import type {Schedule} from './activity'
+export function Reminders({onPlan}:{onPlan:(plan?:Schedule)=>void}){
  const {i,t}=useLocale()
  const dialog=useRef<HTMLDialogElement>(null)
  const [times,set]=useState(defaults.slice(0,2)),[enabled,toggle]=useState(false),[saved,status]=useState(false)
@@ -15,6 +16,7 @@ export function Reminders(){
  async function load(open:boolean){
  const {data,error}=await client!.rpc('walk_plan')
  if(error||!data?.publicKey){warn('planError');return}
+ onPlan(data.plan??undefined)
  update(data.publicKey)
  set(data.plan?.times??defaults.slice(0,2))
  toggle(!!data.plan?.enabled);status(!!data.plan?.enabled)
@@ -38,6 +40,7 @@ export function Reminders(){
  }
  const {error}=await client!.rpc('walk_plan',{plan:{times,zone,lang:i,sub:sub?.toJSON()??null}})
  if(error)throw error
+ onPlan({times,zone})
  if(!enabled&&worker)await worker.pushManager.getSubscription().then(s=>s?.unsubscribe()).catch(()=>{})
  status(enabled);message(enabled?'planOn':'planOff');close()
  }catch(e){warn(e instanceof DOMException?'deviceHelp':'planError')}finally{lock(false)}
