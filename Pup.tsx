@@ -105,6 +105,17 @@ export function Pup({style:s}:{style:PupStyle}){
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
  {s.glasses===2?<><rect x="8" y="-17" width="42" height="32" rx="11"/><path d="M16 3L28-10M26 4L38-9" stroke="#727994" strokeWidth="3"/></>:<circle cx="28" cy="-3" r="19"/>}
  </g>)}</g>}
+ {(s.hat===4||s.hat===6)&&<g transform="translate(40 -50) rotate(24)">
+ <path fill={s.hat===4?'#ffc14c':'#e45674'} d="M0 0Q-34-34-34-5Q-37 26 0 4Q38 26 34-6Q34-34 0 0"/>
+ <path fill="#fff4cd" d={s.hat===4?'M0-13L4-4L14-3L7 4L9 14L0 9L-9 14L-7 4L-14-3L-4-4Z':'M0 12C-28-6-7-17 0-8C7-17 28-6 0 12'}/></g>}
+ {s.hat===5&&<g>{[-1,1].map(k=><g key={k} transform={`scale(${k} 1)`}>
+ {[0,1,2,3].map(n=><ellipse key={n} transform={`translate(${9+n*15} ${-48-n*n*2}) rotate(${55-n*12})`} rx="8" ry="17" fill={n%2?'#4baf83':'#8ad099'}/>)}
+ <circle cx="9" cy="-45" r="6" fill="#ff8666"/></g>)}</g>}
+ {s.hat===7&&<g transform="rotate(9) translate(0 -50)">
+ <path fill="#ffbc36" d="M-45 0L-55-48L-24-28L0-61L24-28L55-48L45 0Z"/>
+ <path d="M-44-5H44" stroke="#ffe694" strokeWidth="11" strokeLinecap="round"/>
+ <path d="M0-40L10-26L0-13L-10-26Z" fill="#008771"/>
+ {[-1,0,1].map(k=><circle key={k} cx={k*55} cy={k?-48:-61} r="6" fill="#ffdc63"/>)}</g>}
  {s.hat===1&&<g transform="rotate(8)"><path fill={accent} d="M-49-49Q-45-94 0-94Q45-94 49-49Z"/><path fill={trim} d="M-45-52Q11-59 62-43Q51-32 6-39Z"/><circle cy="-70" r="10" fill="#ffedc4"/></g>}
  {s.hat===2&&<g><path fill={accent} d="M-52-50Q-48-102 0-102Q48-102 52-50Z"/><rect x="-57" y="-62" width="114" height="19" fill={trim} rx="9"/><circle cy="-104" r="14" fill="#fff3cf"/></g>}
  {s.hat===3&&<g transform="translate(43 -48)">{[0,60,120,180,240,300].map(a=><ellipse key={a} transform={`rotate(${a})`} cy="-14" rx="9" ry="13" fill="#fffaec"/>)}<circle r="11" fill="#ffbb39"/></g>}

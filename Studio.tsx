@@ -1,13 +1,14 @@
+import {Collection} from './Rewards'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {ChevronLeft,Check,PawPrint,Smile,Palette,Shirt,Glasses,Dog} from 'lucide-react'
 import {useLocale} from './i18n'
 import {Park} from './Park'
 import {Pup,type PupStyle} from './Pup'
 
-export function Studio({livePose,error,look,change,back,save,busy,children}:{livePose:number,error:string,look:PupStyle,change:(v:PupStyle)=>void,back:()=>void,save:()=>void,busy:boolean,children:ReactNode}){
+export function Studio({wardrobe,livePose,error,look,change,back,save,busy,children}:{wardrobe:boolean,livePose:number,error:string,look:PupStyle,change:(v:PupStyle)=>void,back:()=>void,save:()=>void,busy:boolean,children:ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
  const {t}=useLocale()
- const [tab,set]=useState(0)
+ const [tab,set]=useState(wardrobe?4:0)
  useEffect(()=>{const d=ref.current!;d.showModal();return()=>d.close()},[])
  function choices(key:'eyes'|'muzzle'|'outfit'|'glasses'|'hat',items:string[]){
  return <div className="picks"><strong>{t(key)}</strong>{items.map((item,j)=><button key={item} aria-pressed={(look[key]||0)===j} onClick={()=>change({...look,[key]:j})}>{t(item)}</button>)}</div>
@@ -23,7 +24,7 @@ export function Studio({livePose,error,look,change,back,save,busy,children}:{liv
  <div className="furColors">{(['coat','ears','bib'] as const).map(k=><label key={k}>{t(k)}<input type="color" value={look[k]} onChange={e=>change({...look,[k]:e.target.value})}/></label>)}</div>
  <div className="furOptions">{(['fluffy','drop','blaze'] as const).map(k=><button key={k} aria-pressed={look[k]} onClick={()=>change({...look,[k]:!look[k]})}>{t(k)}</button>)}</div></>}
  {tab===3&&choices('outfit',['noItem','bandana','jumper','bowTie'])}
- {tab===4&&<>{choices('glasses',['noItem','roundLens','sunLens'])}{choices('hat',['noItem','capDog','beanie','flowerDog'])}</>}
+ {tab===4&&<>{wardrobe&&<Collection look={look} change={change}/>}{choices('glasses',['noItem','roundLens','sunLens'])}{choices('hat',['noItem','capDog','beanie','flowerDog'])}{!wardrobe&&<><strong>{t('dogPrizes')}</strong><Collection look={look} change={change}/></>}</>}
  {tab===5&&<>
  <label className="autoPose"><input type="checkbox" checked={look.autoPose!==false} onChange={e=>change({...look,autoPose:e.target.checked})}/>{t('autoPose')}</label>
  <p className="poseNote">{t(look.autoPose===false?'fixedPose':'poseRule')}</p>

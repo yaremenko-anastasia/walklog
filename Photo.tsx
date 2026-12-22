@@ -12,7 +12,7 @@ const limit=100000
 export function validPhoto(v?:string){
  return typeof v==='string' && v.length<=limit && (/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(v)||/^data:image\/png;base64,iVBORw0KGgo[a-zA-Z0-9+/]+=*$/.test(v))?v:undefined
 }
-export function Photo({livePose,saveError,current,save,shared,busy,pup,daisy}:{livePose:number,saveError:string,pup?:PupStyle,daisy:boolean,current?:string,save:(photo?:string,style?:PupStyle)=>Promise<void>,shared:boolean,busy:boolean}){
+export function Photo({wardrobe,livePose,saveError,current,save,shared,busy,pup,daisy}:{wardrobe:boolean,livePose:number,saveError:string,pup?:PupStyle,daisy:boolean,current?:string,save:(photo?:string,style?:PupStyle)=>Promise<void>,shared:boolean,busy:boolean}){
  const {t,i}=useLocale()
  function named(b:string){return i===1?ukBreeds[breeds.indexOf(b)]||b:b}
  function applyBreed(base:PupStyle,breed:string){
@@ -20,7 +20,7 @@ export function Photo({livePose,saveError,current,save,shared,busy,pup,daisy}:{l
  const {fluffy,drop}=traits(breed)
  return {...base,breed,fluffy,drop}
  }
- const [look,change]=useState<PupStyle|undefined>()
+ const [look,change]=useState<PupStyle|undefined>(wardrobe?pup??(daisy?spitz:{...spitz,coat:'#c97d42',ears:'#77452f',drop:true,fluffy:false}):undefined)
  const [draft,keep]=useState<PupStyle|undefined>(pup)
  async function draw(src:string){
  load(true);warn('')
@@ -81,7 +81,7 @@ export function Photo({livePose,saveError,current,save,shared,busy,pup,daisy}:{l
  }}>{t(loading?'processing':pup?'studio':'makeAvatar')}</button>}
  {current&&!source&&current.startsWith('data:image/jpeg')&&<button onClick={async()=>{const img=new Image();img.src=current;await img.decode();set(img);mode(true)}}>{t('detectDog')}</button>}
  <input hidden ref={input} type="file" accept="image/*" onChange={e=>{void pick(e.target.files?.[0]);e.target.value=''}}/>
-  {look&&<Studio livePose={livePose} error={saveError||error} look={look} change={change} back={()=>{keep(look);change(undefined)}} save={()=>save(result||current,look)} busy={busy||loading}>
+  {look&&<Studio wardrobe={wardrobe} livePose={livePose} error={saveError||error} look={look} change={change} back={()=>{keep(look);change(undefined)}} save={()=>save(result||current,look)} busy={busy||loading}>
  <label className="breed">{t('breedGuess')}<select value={look.breed||''} disabled={loading} onChange={e=>change(applyBreed(look,e.target.value))}>
  <option value="">{t('mixedDog')}</option>
  {[...breeds].sort((a,b)=>named(a).localeCompare(named(b))).map(b=><option key={b} value={b}>{named(b)}</option>)}</select></label>

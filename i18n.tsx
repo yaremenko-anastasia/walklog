@@ -3,6 +3,18 @@ import {Globe2} from 'lucide-react'
 const langs=['en','uk','vi','zh-Hans','ja']
 const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
 const table:Record<string,string[]>={
+dogPrizes:["Walk rewards", "Нагороди за прогулянки", "Phần thưởng", "散步奖励", "散歩のごほうび"],
+dogLevel:["Level", "Рівень", "Cấp", "等级", "レベル"],
+earnedItems:["Accessories unlocked", "Відкрито аксесуарів", "Phụ kiện đã mở", "已解锁配饰", "獲得した小物"],
+xpRule:["Each completed walk earns 10 XP. Every 100 XP gains a level. Shared walks count once.", "Кожна завершена прогулянка дає 10 XP. Кожні 100 XP відкривають новий рівень. Спільна прогулянка рахується один раз.", "Mỗi lần đi dạo được 10 XP. 100 XP lên một cấp. Đi cùng nhau chỉ tính một lần.", "每次散步获得10 XP，每100 XP升一级。共同散步只计一次。", "散歩1回で10 XP。100 XPでレベルアップ。一緒の散歩は1回分です。"],
+sunBow:["Star bow", "Бантик із зіркою", "Nơ ngôi sao", "星星蝴蝶结", "星のリボン"],
+leafWreath:["Laurel wreath", "Лавровий вінок", "Vòng nguyệt quế", "月桂花冠", "月桂冠"],
+heartBow:["Heart bow", "Бантик із серцем", "Nơ trái tim", "爱心蝴蝶结", "ハートのリボン"],
+goldCrown:["Golden crown", "Золота корона", "Vương miện vàng", "金王冠", "金の王冠"],
+thirtyWalks:["30 walks", "30 прогулянок", "30 lần đi dạo", "散步30次", "散歩30回"],
+wear:["Wear", "Надіти", "Đeo", "佩戴", "つける"],
+earned:["Unlocked", "Відкрито", "Đã mở", "已解锁", "獲得済み"],
+openWardrobe:["Try on rewards", "Приміряти нагороди", "Thử phần thưởng", "试戴奖励", "試着する"],
 routeMap:["Walk route", "Маршрут прогулянки", "Lộ trình", "散步路线", "散歩ルート"],
 allRoutes:["My routes", "Мої маршрути", "Lộ trình của tôi", "我的路线", "マイルート"],
 gpsStart:["Record GPS route", "Записати GPS-маршрут", "Ghi GPS", "记录路线", "GPS記録"],

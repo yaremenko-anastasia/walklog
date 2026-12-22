@@ -6,7 +6,7 @@ import {useLocale} from './i18n'
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
 const defaults=['08:00','19:00','13:00','22:00','06:00','10:00','16:00','21:00']
 import type {Schedule} from './activity'
-export function Reminders({onPlan,offer}:{offer:()=>void,onPlan:(plan?:Schedule)=>void}){
+export function Reminders({onPlan}:{onPlan:(plan?:Schedule)=>void}){
  const {i,t}=useLocale()
  const dialog=useRef<HTMLDialogElement>(null)
  const [times,set]=useState(defaults.slice(0,2)),[enabled,toggle]=useState(false),[saved,status]=useState(false)
@@ -21,13 +21,13 @@ export function Reminders({onPlan,offer}:{offer:()=>void,onPlan:(plan?:Schedule)
  set(data.plan?.times??defaults.slice(0,2))
  toggle(!!data.plan?.enabled);status(!!data.plan?.enabled)
  if(dialog.current?.isConnected&&!open&&(!data.plan&&!sessionStorage.getItem('planLater')&&!document.querySelector('dialog[open]')))dialog.current?.showModal()
- else if(!open&&dialog.current?.isConnected)offer()
+
  }
  useEffect(()=>{
  if(supported)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(ready).catch(()=>warn('deviceHelp'))
  void load(false)
  },[])
- function close(){sessionStorage.setItem('planLater','1');dialog.current?.close();offer()}
+ function close(){sessionStorage.setItem('planLater','1');dialog.current?.close()}
  async function save(){
  if(busy||!key)return
  if(new Set(times).size!==times.length||times.includes('')){warn('differentTimes');return}

@@ -1,29 +1,21 @@
-import {useState} from 'react'
+import {Level,Rewards,Collection} from './Rewards'
+import {useState,useContext} from 'react'
 import {ChevronLeft,ChevronRight,Trophy,Flame,Footprints,Heart} from 'lucide-react'
 import {useLocale} from './i18n'
 import type {Data} from './main'
-const stamp=(ms:number)=>{
- const d=new Date(ms)
- return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
-}
-export function Progress({data,now,display}:{data:Data,now:number,display:(name:string)=>string}){
+export function Progress({prizes,studio,data,now,display}:{prizes:boolean,studio:()=>void,data:Data,now:number,display:(name:string)=>string}){
  const [offset,set]=useState(0),{t,lang}=useLocale()
  const d=new Date(now),year=d.getFullYear(),month=d.getMonth()+offset
  const start=new Date(year,month,1),end=new Date(year,month+1,1)
  const walks=data.walks.filter(w=>w.end>=+start&&w.end<+end)
- const days=[...new Set(data.walks.map(w=>stamp(w.end)))].sort((a,b)=>b-a)
- let streak=0,best=0,run=0
- days.forEach((v,i)=>{
- run=i&&days[i-1]===v+1?run+1:1
- best=Math.max(run,best)
- if(stamp(now)-days[0]<=1&&days[0]-v===i)streak++
- })
+ const {streak,items}=useContext(Rewards)
+ if(prizes)return <div className="prizes"><Level/><p>{t('xpRule')}</p><Collection/><button className="primary" onClick={studio}>{t('openWardrobe')}</button></div>
  const minutes=walks.map(w=>Math.floor((w.end-w.start)/60000))
  const total=Math.floor(walks.reduce((n,w)=>n+w.end-w.start,0)/60000)
  const pair=data.people.join(' & ')
  const badges=[
  {icon:Footprints,key:'firstTrip',value:data.walks.length,goal:1},
- {icon:Flame,key:'sevenRow',value:best,goal:7},
+ {icon:Flame,key:'sevenRow',value:items[1].value,goal:7},
  {icon:Heart,key:'togetherTen',value:data.walks.filter(w=>w.who===pair).length,goal:10},
  {icon:Trophy,key:'hundredTrip',value:data.walks.length,goal:100}]
  return <div className="progress">
