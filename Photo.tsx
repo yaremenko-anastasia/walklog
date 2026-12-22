@@ -27,7 +27,7 @@ export function Photo({saveError,current,save,shared,busy,pup,daisy}:{saveError:
  try{const picked=await sampleDog(src)
  const breed=await identify(src,source).catch(()=>'')
  const base=daisy&&picked.coat===spitz.coat&&!breed?spitz:picked
- change({...applyBreed(base,breed),hat:draft?.hat,outfit:draft?.outfit,glasses:draft?.glasses,accent:draft?.accent});preview(src)}
+ change({...applyBreed(base,breed),pose:draft?.pose,hat:draft?.hat,outfit:draft?.outfit,glasses:draft?.glasses,accent:draft?.accent});preview(src)}
  catch{warn('format')}finally{load(false)}
  }
  const [park,mode]=useState(false),[result,preview]=useState('')

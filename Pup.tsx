@@ -1,5 +1,5 @@
 import {traits} from './breed'
-export type PupStyle={breed?:string,eyes?:number,muzzle?:number,outfit?:number,hat?:number,glasses?:number,accent?:string,coat:string,ears:string,bib:string,fluffy:boolean,drop:boolean,blaze:boolean}
+export type PupStyle={pose?:number,breed?:string,eyes?:number,muzzle?:number,outfit?:number,hat?:number,glasses?:number,accent?:string,coat:string,ears:string,bib:string,fluffy:boolean,drop:boolean,blaze:boolean}
 export const spitz:PupStyle={coat:'#302e38',ears:'#25242e',bib:'#eeddd0',fluffy:true,drop:false,blaze:false}
 const hex=(n:number)=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0')
 function tint(c:string,n:number){
@@ -34,7 +34,32 @@ export function Pup({style:s}:{style:PupStyle}){
  const flat=s.muzzle?s.muzzle===2:short,long=s.muzzle?s.muzzle===3:narrow
  const accent=tint(s.accent||'#e65b45',0),trim=tint(accent,-.23)
  const c=tint(s.coat,0),ear=tint(s.ears,0),bib=tint(s.bib,0),dark=tint(c,-.32),light=tint(c,.105)
- return <g transform="translate(310 282)">
+ const down=s.pose===2,run=s.pose===3,side=s.pose===1||down||run
+ return <g data-pup="" transform="translate(310 282)">
+ <ellipse rx={side?136:102} ry={run?7:10} fill="#a96233" opacity={run?.15:.23}/>
+ {side?<g>
+ <path d={down?'M-79-26Q-142-7-162-48Q-162-21-134-13Q-110-3-70-11Z':run?'M-73-103Q-123-91-179-128Q-161-99-138-94L-148-94Q-119-74-75-76Z':'M-81-89Q-153-98-147-151Q-165-114-137-89L-148-95Q-128-65-80-65Z'} fill={dark}/>
+ {s.fluffy&&<path fill={c} d={down?'M-84-39Q-137-18-163-52Q-170-18-105-16Z':run?'M-71-114Q-123-99-179-130Q-168-108-140-103L-153-102Q-124-85-89-91Z':'M-80-98Q-139-110-114-137Q-111-144-99-140Q-126-174-149-143Q-166-101-104-80Z'}/>}
+ <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="24" stroke={dark}>
+ <path d={down?'M56-34L94-13H145':run?'M46-93L66-46L104-64':'M52-80L75-13H85'}/>
+ <path d={down?'M-84-31L-52-14H-21':run?'M-62-91L-77-47L-111-42':'M-64-70L-46-44L-55-13H-42'}/>
+ </g>
+ <path fill={c} d={down?'M-108-12C-144-55-85-80-32-74Q20-72 45-105L91-62Q106-8 48-6L-91-5Z':'M-104-64Q-129-115-71-119Q16-112 44-149L88-95Q85-42 18-52Q-54-76-91-49Z'}/>
+ <g fill="none" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth="29">
+ <path d={down?'M-89-39Q-95-16-64-15H-43':run?'M-79-86L-103-55L-157-30':'M-85-82L-75-55L-98-16'}/>
+ <path d={down?'M23-42L40-16H105':run?'M27-87L85-56L150-31':'M28-81L24-16'}/>
+ </g>
+ <g fill={light}>
+ <ellipse cx={down?-38:run?-154:-91} cy={run?-29:-11} rx="18" ry="12"/>
+ <ellipse cx={down?109:run?155:30} cy={run?-29:-11} rx="18" ry="12"/>
+ </g>
+ {s.fluffy&&<path fill={c} d={down?'M12-63L60-17L71-22L76-14L95-52L100-47L94-79Z':'M0-110L38-46L42-54L65-40L78-64L83-56L91-91Z'}/>}
+ <path fill={bib} d={down?'M44-62Q72-58 85-63L64-26Z':'M44-104L86-99L64-53Z'}/>
+ {s.outfit===2&&<g transform={down?'translate(0 42) scale(1 .94)':undefined}>
+ <path fill={accent} d="M-72-121Q17-112 45-143L89-91Q79-44 31-46L8-48Q-36-67-67-57Z"/>
+ <path d="M-41-119L-44-58M-15-120L-18-55M12-127L10-49" stroke="#ffefd0" strokeWidth="10"/>
+ </g>}
+ </g>:<>
  <ellipse rx="102" ry="10" fill="#a96233" opacity=".23"/>
  {s.fluffy?<><path fill={dark} d="M-44-9Q-112-1-118-51L-110-47Q-124-85-91-100Q-64-112-57-88Q-81-91-77-67L-71-75Q-73-52-42-58Z"/>
  <path fill={c} d="M-112-56Q-118-96-78-96Q-104-86-97-66L-91-72Q-86-42-52-36L-57-20Q-97-20-112-56"/>
@@ -46,10 +71,12 @@ export function Pup({style:s}:{style:PupStyle}){
  <path fill={light} d="M14-7Q25-17 38-10Q48 3 32 1H18Q9 0 14-7"/>
  </g>)}
  <path fill={bib} d={s.fluffy?'M-11-103Q-6-87-19-66L-11-70L-12-52L-5-58L1-41L8-60L14-53L12-71L19-67Q10-81 12-103Z':'M-19-104Q-18-64 0-50Q20-68 19-104Z'}/>
+ </>}
+ <g transform={down?'translate(48 39) scale(.85 .82)':run?'translate(70 5) rotate(9 0 -100) scale(.9 .96)':side?'translate(56 0) scale(.9 1)':undefined}>
  {s.outfit===1&&<g><path fill={trim} d="M40-99L88-109L75-93L88-81L47-84Z"/><path fill={accent} d="M-57-105Q0-77 57-105Q44-75 4-48Q-36-65-57-105"/><path d="M-24-76L3-59L28-78" stroke="#fff4dd" strokeWidth="4" fill="none"/></g>}
- {s.outfit===2&&<g><path fill={accent} d="M-49-111Q-82-96-70-42L-44-46L-42-26Q0-17 42-26L44-46L70-42Q82-96 49-111Z"/><path d="M-66-61Q0-45 66-61M-45-40Q0-31 45-40" fill="none" stroke="#ffefd0" strokeWidth="7"/></g>}
+ {!side&&s.outfit===2&&<g><path fill={accent} d="M-49-111Q-82-96-70-42L-44-46L-42-26Q0-17 42-26L44-46L70-42Q82-96 49-111Z"/><path d="M-66-61Q0-45 66-61M-45-40Q0-31 45-40" fill="none" stroke="#ffefd0" strokeWidth="7"/></g>}
  {s.outfit===3&&<g transform="translate(0 -82)"><path fill={accent} d="M0 0Q-42-33-37 0Q-42 33 0 0Q42 33 37 0Q42-33 0 0"/><circle r="10" fill={trim}/></g>}
- <g transform={`translate(0 -157) rotate(-6) scale(${flat?1.12:long?.88:1} ${long?1.07:1})`}>
+ <g transform={`translate(0 -157) rotate(${run?-12:down?6:-6}) scale(${flat?1.12:long?.88:1} ${long?1.07:1})`}>
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
  <g transform={big?"translate(-5 6) scale(1.18 1.15)":undefined}><path fill={ear} d={s.drop?'M31-49Q92-52 90 23Q85 56 56 41L31-8Z':'M19-42Q59-91 67-77Q80-39 59-7Z'}/>
  {!s.drop&&<path fill="#b67a71" d="M35-43Q60-71 60-65L60-23Z"/>}</g>
@@ -81,5 +108,5 @@ export function Pup({style:s}:{style:PupStyle}){
  {s.hat===1&&<g transform="rotate(8)"><path fill={accent} d="M-49-49Q-45-94 0-94Q45-94 49-49Z"/><path fill={trim} d="M-45-52Q11-59 62-43Q51-32 6-39Z"/><circle cy="-70" r="10" fill="#ffedc4"/></g>}
  {s.hat===2&&<g><path fill={accent} d="M-52-50Q-48-102 0-102Q48-102 52-50Z"/><rect x="-57" y="-62" width="114" height="19" fill={trim} rx="9"/><circle cy="-104" r="14" fill="#fff3cf"/></g>}
  {s.hat===3&&<g transform="translate(43 -48)">{[0,60,120,180,240,300].map(a=><ellipse key={a} transform={`rotate(${a})`} cy="-14" rx="9" ry="13" fill="#fffaec"/>)}<circle r="11" fill="#ffbb39"/></g>}
- </g></g>
+ </g></g></g>
 }

@@ -3,6 +3,11 @@ import {Globe2} from 'lucide-react'
 const langs=['en','uk','vi','zh-Hans','ja']
 const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
 const table:Record<string,string[]>={
+poseTab:['Pose','Поза','Dáng','姿势','ポーズ'],
+poseSit:['Sitting','Сидить','Ngồi','坐着','おすわり'],
+poseStand:['Standing','Стоїть','Đứng','站立','立つ'],
+poseDown:['Lying down','Лежить','Nằm','趴着','ふせ'],
+poseRun:['Running','Біжить','Chạy','奔跑','走る'],
 studio:["Edit avatar", "Редагувати аватар", "Sửa ảnh đại diện", "编辑形象", "アバター編集"],
 makeAvatar:["Create avatar", "Створити аватар", "Tạo ảnh đại diện", "创建形象", "アバター作成"],
 goBack:["Back", "Назад", "Trở lại", "返回", "戻る"],

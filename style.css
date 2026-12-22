@@ -38,7 +38,7 @@ button:disabled{opacity:.55;cursor:wait}
 .photoEdit label{display:flex;align-items:center;gap:14px;text-align:left;margin:5px 0;font-size:13px;justify-content:space-between}
 .photoEdit input[type=range]{width:53%;padding:0;margin:0;accent-color:#155847;height:36px}
 .photoEdit p{font-size:15px}.photoEdit>svg{margin:20px auto;color:#40836c}.photoEdit button{width:100%;margin-top:6px}
-@media(max-width:600px){.photoButton{bottom:10px;right:10px;font-size:12px;padding:7px 11px}.hero:has(.park image) .park{margin-top:-4px}.hero:has(.park image) .photoButton{bottom:8px}.hero:has(.park image){padding-bottom:30px;background-color:#40836c}.hero:has(.park image):after{content:"";height:31px;background:#40836c;position:absolute;inset:auto 0 0;z-index:-1}}
+@media(max-width:600px){.photoButton{bottom:10px;right:10px;font-size:12px;padding:7px 11px}.hero:has(.park image,.park [data-pup]) .park{margin-top:-4px}.hero:has(.park image,.park [data-pup]) .photoButton{bottom:8px}.hero:has(.park image,.park [data-pup]){padding-bottom:30px;background-color:#40836c}.hero:has(.park image,.park [data-pup]):after{content:"";height:31px;background:#40836c;position:absolute;inset:auto 0 0;z-index:-1}}
 
 .scene{background:#e2efe6;border-radius:18px;overflow:hidden;margin:14px auto}
 .scene .park{position:static;display:block;width:100%;mask-image:none;margin:0}
@@ -73,7 +73,7 @@ button:disabled{opacity:.55;cursor:wait}
 .studio .row{justify-content:flex-start;gap:10px;flex-wrap:nowrap}
 .studio .row button{margin:0;border-radius:50%;background:#eef5ee;width:38px}
 .studio .scene{max-width:min(100%,41dvh);margin:12px auto}
-.studioTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.studioTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
 .studioTabs button{background:#f3f6f1;flex-direction:column;gap:5px;padding:9px 1px;border-radius:12px;font-size:11px;overflow-wrap:anywhere;margin:0}
 .studioTabs button[aria-pressed=true],.picks button[aria-pressed=true]{background:#155847;color:white}
 .parts{min-width:0;border:none;padding:4px 0;margin:8px 0;max-height:32dvh;overflow:auto}
@@ -82,3 +82,11 @@ button:disabled{opacity:.55;cursor:wait}
 .picks strong{flex:0 0 100%;font-size:14px}
 .picks button,.parts>button{width:auto;padding:8px 11px;border-radius:22px;background:#edf3ef;min-height:37px;font-size:13px;margin:2px 0}
 @media(max-width:370px){.photoEdit .studio{padding:12px}.studioTabs button{font-size:10px}}
+
+.studioTabs button{flex-direction:row;gap:4px;font-size:12px;min-height:40px;padding:6px 1px}
+.studioTabs svg{width:17px;flex-shrink:0}
+.poseGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.poseGrid button{display:flex;flex-direction:column;padding:7px 0;gap:4px;border-radius:14px;font-size:12px;background:#f7f7f2;border:2px solid transparent;margin:0}
+.poseGrid button[aria-pressed=true]{border-color:#155847;background:#e4f2e8}
+.poseGrid svg{display:block;width:100%;height:auto}
+@media(max-width:370px){.studioTabs button,.poseGrid button{font-size:11px}.studioTabs svg{width:14px}}
