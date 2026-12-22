@@ -18,7 +18,16 @@ Deno.serve(async req=>{
  }
  const rows=await sql`update walklog_private.reminders set sent=date_trunc('minute',now() at time zone zone)
  where sub is not null and to_char(now() at time zone zone,'HH24:MI')=any(times)
- and sent is distinct from date_trunc('minute',now() at time zone zone) returning account,sub,lang`
+ and sent is distinct from date_trunc('minute',now() at time zone zone) 
+ and exists (
+ select 1 from walklog_private.members m join walklog_private.logs l on l.id=m.household
+ where m.account=reminders.account
+ and jsonb_typeof(l.body->'active') is distinct from 'object'
+ and not exists(select 1 from jsonb_array_elements(l.body->'walks') w
+ where case when w->>'end' ~ '^[0-9]{1,15}$' then (w->>'end')::bigint end
+ between extract(epoch from now())*1000-3599999 and extract(epoch from now())*1000)
+ )
+ returning account,sub,lang`
  await Promise.all(rows.map(async r=>{
  try{
  const d=push.generateRequestDetails(r.sub,JSON.stringify({lang:r.lang}),{TTL:900,vapidDetails:{...row.keys,subject:'https://yaremenko-anastasia.github.io/walklog/'}})

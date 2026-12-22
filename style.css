@@ -93,3 +93,25 @@ button:disabled{opacity:.55;cursor:wait}
 .photoEdit label.autoPose{justify-content:flex-start;gap:9px;font-size:15px;margin:0}
 .autoPose input{width:21px;height:21px;accent-color:#155847;margin:0}
 .photoEdit p.poseNote{font-size:13px;line-height:1.35;margin:7px 0 10px}
+.weather{display:flex;align-items:center;gap:10px;justify-content:center}
+.weather button,.weather a,.city a{font-size:13px;color:#326756}
+.weather a{font-size:11px}
+.city button{width:100%;margin-top:8px}
+.hero[data-sky=dawn],.hero[data-sky=dusk]{background:linear-gradient(110deg,#fff5df,#ffd7c3)}
+.hero[data-sky=night]{background:linear-gradient(110deg,#e5eff5,#b7cbe0)}
+@media(max-width:600px){
+.hero[data-sky] .park{margin-top:0}
+.hero[data-sky] .copy{padding-bottom:20px}
+.hero[data-sky=night]:after{background:#32696a!important}
+}
+.monthLink{width:100%;background:#edf4ef;border-radius:16px;font-size:14px;margin-top:16px}
+.progress .row{margin:12px 0}
+.progress .row button{background:#edf4ef;border-radius:50%}
+.monthStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.monthStats div{background:#f3f6ee;padding:12px;border-radius:15px;font-size:13px}
+.monthStats b{font-size:21px;display:block;margin-bottom:4px}
+.splitWalk,.award{display:flex;justify-content:space-between;padding:9px 4px;gap:10px;align-items:center;font-size:14px}
+.award{border-radius:12px;background:#f4f5f2;margin:6px 0;padding:12px}
+.award span{flex:1}
+.award[data-done=true]{background:#fff1d3;color:#764719}
+.progress h3{margin-top:20px}

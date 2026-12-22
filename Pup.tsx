@@ -55,9 +55,9 @@ export function Pup({style:s}:{style:PupStyle}){
  </g>
  {s.fluffy&&<path fill={c} d={down?'M12-63L60-17L71-22L76-14L95-52L100-47L94-79Z':'M0-110L38-46L42-54L65-40L78-64L83-56L91-91Z'}/>}
  <path fill={bib} d={down?'M44-62Q72-58 85-63L64-26Z':'M44-104L86-99L64-53Z'}/>
- {s.outfit===2&&<g transform={down?'translate(0 42) scale(1 .94)':undefined}>
+ {(s.outfit===2||s.outfit===4)&&<g transform={down?'translate(0 42) scale(1 .94)':undefined}>
  <path fill={accent} d="M-72-121Q17-112 45-143L89-91Q79-44 31-46L8-48Q-36-67-67-57Z"/>
- <path d="M-41-119L-44-58M-15-120L-18-55M12-127L10-49" stroke="#ffefd0" strokeWidth="10"/>
+ {s.outfit===4?<path d="M-50-90L20-78" stroke="#fff3cb" strokeWidth="9"/>:<path d="M-41-119L-44-58M-15-120L-18-55M12-127L10-49" stroke="#ffefd0" strokeWidth="10"/>}
  </g>}
  </g>:<>
  <ellipse rx="102" ry="10" fill="#a96233" opacity=".23"/>
@@ -74,7 +74,7 @@ export function Pup({style:s}:{style:PupStyle}){
  </>}
  <g transform={down?'translate(48 39) scale(.85 .82)':run?'translate(70 5) rotate(9 0 -100) scale(.9 .96)':side?'translate(56 0) scale(.9 1)':undefined}>
  {s.outfit===1&&<g><path fill={trim} d="M40-99L88-109L75-93L88-81L47-84Z"/><path fill={accent} d="M-57-105Q0-77 57-105Q44-75 4-48Q-36-65-57-105"/><path d="M-24-76L3-59L28-78" stroke="#fff4dd" strokeWidth="4" fill="none"/></g>}
- {!side&&s.outfit===2&&<g><path fill={accent} d="M-49-111Q-82-96-70-42L-44-46L-42-26Q0-17 42-26L44-46L70-42Q82-96 49-111Z"/><path d="M-66-61Q0-45 66-61M-45-40Q0-31 45-40" fill="none" stroke="#ffefd0" strokeWidth="7"/></g>}
+ {!side&&(s.outfit===2||s.outfit===4)&&<g><path fill={accent} d="M-49-111Q-82-96-70-42L-44-46L-42-26Q0-17 42-26L44-46L70-42Q82-96 49-111Z"/>{s.outfit===4?<path stroke="#fff3cb" strokeWidth="9" d="M-62-68Q0-47 62-68"/>:<path d="M-66-61Q0-45 66-61M-45-40Q0-31 45-40" fill="none" stroke="#ffefd0" strokeWidth="7"/>}</g>}
  {s.outfit===3&&<g transform="translate(0 -82)"><path fill={accent} d="M0 0Q-42-33-37 0Q-42 33 0 0Q42 33 37 0Q42-33 0 0"/><circle r="10" fill={trim}/></g>}
  <g transform={`translate(0 -157) rotate(${run?-12:down?6:-6}) scale(${flat?1.12:long?.88:1} ${long?1.07:1})`}>
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>

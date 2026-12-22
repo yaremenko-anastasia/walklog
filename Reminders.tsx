@@ -57,7 +57,7 @@ export function Reminders({onPlan}:{onPlan:(plan?:Schedule)=>void}){
  <p>{t('walkWhen')}</p>
  <div className="clockGrid">{times.map((v,j)=><div key={j}><span aria-hidden="true">{v||"––:––"}</span><input aria-label={t('walkWhen')+' '+(j+1)} type="time" required value={v} onChange={e=>set(times.map((a,k)=>k===j?e.target.value:a))}/></div>)}</div>
  <label className="notify"><input type="checkbox" checked={enabled} onChange={e=>toggle(e.target.checked)}/>{t('notify')}</label>
- <p>{t('personalSchedule')}</p>
+ <p>{t('personalSchedule')} {enabled&&t('smartNote')}</p>
  {enabled&&(!supported||!worker)&&<p>{t('deviceHelp')}</p>}
  <button className="primary" disabled={enabled&&!worker} onClick={save}>{t(enabled?'enablePlan':'savePlan')}</button>
  </fieldset>
