@@ -53,3 +53,14 @@ button:disabled{opacity:.55;cursor:wait}
 .remind .notify{display:flex;align-items:center;gap:10px;margin-top:18px}
 .notify input{accent-color:#155847;width:21px;height:21px;flex:none;margin:0}
 .remind dialog>button{width:100%;margin-top:6px}
+.remind .clockGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.clockGrid>div{min-width:0;overflow:hidden;border-radius:10px;border:1px solid #adbbb5;background:#fafbf8}
+.clockGrid>div:focus-within{outline:2px solid #155847}
+.clockGrid input[type=time]{appearance:none;-webkit-appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:48px;padding:0 4px;margin:0;text-align:center;border:0;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.clockGrid input::-webkit-date-and-time-value{text-align:center;margin:auto}
+.furColors,.furOptions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.furColors label{flex:1;display:grid;gap:2px;text-align:center}
+.furColors input{padding:2px;height:36px;cursor:pointer}
+.furOptions button{width:auto;background:#edf3ef;border-radius:24px;padding:8px 12px;font-size:13px;min-height:38px}
+.furOptions button[aria-pressed=true]{background:#155847;color:white}
+.photoEdit .furColors label{justify-content:stretch}.furColors input{min-width:100%}

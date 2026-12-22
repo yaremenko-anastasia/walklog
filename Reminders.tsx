@@ -51,8 +51,8 @@ export function Reminders(){
  const n=Number(e.target.value)
  set([...times,...defaults.filter(v=>!times.includes(v))].slice(0,n).sort())
  }}>{defaults.map((_,j)=><option key={j}>{j+1}</option>)}</select></label>
- <p>{t('walkWhen')} · {zone}</p>
- <div className="clockGrid">{times.map((v,j)=><input key={j} aria-label={t('walkWhen')+' '+(j+1)} type="time" required value={v} onChange={e=>set(times.map((a,k)=>k===j?e.target.value:a))}/>)}</div>
+ <p>{t('walkWhen')}</p>
+ <div className="clockGrid">{times.map((v,j)=><div key={j}><input aria-label={t('walkWhen')+' '+(j+1)} type="time" required value={v} onChange={e=>set(times.map((a,k)=>k===j?e.target.value:a))}/></div>)}</div>
  <label className="notify"><input type="checkbox" checked={enabled} onChange={e=>toggle(e.target.checked)}/>{t('notify')}</label>
  <p>{t('personalSchedule')}</p>
  {enabled&&(!supported||!worker)&&<p>{t('deviceHelp')}</p>}

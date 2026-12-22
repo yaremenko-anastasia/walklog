@@ -3,6 +3,16 @@ import {Globe2} from 'lucide-react'
 const langs=['en','uk','vi','zh-Hans','ja']
 const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
 const table:Record<string,string[]>={
+coat:['Coat','Шерсть','Lông','毛色','毛色'],
+ears:['Ears','Вушка','Tai','耳朵','耳'],
+bib:['Chest','Грудка','Ngực','胸口','胸'],
+fluffy:['Fluffy','Пухнаста шерсть','Lông xù','蓬松','ふわふわ'],
+drop:['Floppy ears','Висячі вушка','Tai cụp','垂耳','垂れ耳'],
+blaze:['Face stripe','Смужка на мордочці','Sọc trên mặt','脸部条纹','顔の模様'],
+drawDog:['Illustrate','Намалювати песика','Vẽ chó','绘制狗狗','イラストにする'],
+saveArt:['Save illustration','Зберегти малюнок','Lưu hình vẽ','保存插画','イラストを保存'],
+showOriginal:['Show photo','Показати фото','Xem ảnh','查看照片','写真を表示'],
+spitz:['Draw Daisy','Намалювати Дейзі','Vẽ Daisy','绘制黛西','デイジーを描く'],
 portrait:["Portrait", "Портрет", "Chân dung", "肖像", "ポートレート"],
 inPark:["In the park", "У парку", "Trong công viên", "公园里", "公園で"],
 tapDog:["Tap your dog to remove the background on this device. A full-body photo works best.", "Торкнися песика, щоб прибрати фон на цьому пристрої. Найкраще підійде фото на повний зріст.", "Chạm vào chó để xóa nền trên thiết bị. Nên dùng ảnh toàn thân.", "轻点狗狗，在本机移除背景。建议使用全身照。", "犬をタップすると端末上で背景を削除します。全身写真がおすすめです。"],
