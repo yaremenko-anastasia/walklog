@@ -3,6 +3,19 @@ import {Globe2} from 'lucide-react'
 const langs=['en','uk','vi','zh-Hans','ja']
 const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
 const table:Record<string,string[]>={
+streakDays:['Day streak','Днів поспіль','Ngày liên tiếp','连续天数','連続日数'],
+navHome:['Home','Головна','Trang chủ','首页','ホーム'],
+navHistory:['History','Історія','Lịch sử','记录','履歴'],
+navStats:['Stats','Статистика','Thống kê','统计','統計'],
+navRewards:['Rewards','Нагороди','Phần thưởng','奖励','ごほうび'],
+navProfile:['Profile','Профіль','Hồ sơ','个人','プロフィール'],
+themeName:['Appearance','Оформлення','Giao diện','外观','外観'],
+theme0:['Auto','Авто','Tự động','自动','自動'],
+theme1:['Light','Світла','Sáng','浅色','ライト'],
+theme2:['Dark','Темна','Tối','深色','ダーク'],
+allWalks:['All walks','Усі прогулянки','Tất cả','全部散步','すべての散歩'],
+moreList:['Show more','Показати ще','Xem thêm','显示更多','もっと見る'],
+emptyLog:['No walks yet','Прогулянок ще немає','Chưa đi dạo','暂无散步','散歩はまだありません'],
 dogPrizes:["Walk rewards", "Нагороди за прогулянки", "Phần thưởng", "散步奖励", "散歩のごほうび"],
 dogLevel:["Level", "Рівень", "Cấp", "等级", "レベル"],
 earnedItems:["Accessories unlocked", "Відкрито аксесуарів", "Phụ kiện đã mở", "已解锁配饰", "獲得した小物"],

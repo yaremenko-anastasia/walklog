@@ -79,7 +79,7 @@ export function Cloud({render}:{render:(link:Link)=>React.ReactNode}){
  <button disabled={busy} className="primary" onClick={()=>request('create')}>{t('Create shared log')}</button>
  <form onSubmit={e=>{e.preventDefault();request('join',undefined,String(new FormData(e.currentTarget).get('code')).trim())}}><label>{t('Invitation code')}<input name="code" autoCapitalize="none" required/></label><button disabled={busy}>{t('Join shared log')}</button></form></>}
  {notice}{tools}</aside></main>
- return <><div className="cloudbar"><button onClick={()=>toggle(!menu)} aria-expanded={menu}><UsersRound size={18}/>{offline?t('Sync paused'):busy?t('Saving…'):doc.paired?t('Shared log · 2 walkers'):t('Invite second walker')} ▾</button>
+ return <><div className="cloudbar" data-alert={offline||!!msg||menu}><button onClick={()=>toggle(!menu)} aria-expanded={menu}><UsersRound size={18}/>{offline?t('Sync paused'):busy?t('Saving…'):doc.paired?t('Shared log · 2 walkers'):t('Invite second walker')} ▾</button>
  {menu&&<aside><strong>{email}</strong>
  {doc.slot===0&&!doc.paired&&<><p>{t('Share this code privately. It works once, for 15 minutes. Both walkers can view and edit all shared walks.')}</p>
  <button disabled={busy} onClick={()=>request('invite')}>{code?t('Replace code'):t('Generate code')}</button>

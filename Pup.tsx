@@ -37,10 +37,10 @@ export function Pup({style:s}:{style:PupStyle}){
  const down=s.pose===2,run=s.pose===3,side=s.pose===1||down||run
  return <g data-pup="" transform="translate(310 282)">
  <ellipse rx={side?136:102} ry={run?7:10} fill="#a96233" opacity={run?.15:.23}/>
- {side?<g>
+ {side?<g><g className="wag">
  <path d={down?'M-79-26Q-142-7-162-48Q-162-21-134-13Q-110-3-70-11Z':run?'M-73-103Q-123-91-179-128Q-161-99-138-94L-148-94Q-119-74-75-76Z':'M-81-89Q-153-98-147-151Q-165-114-137-89L-148-95Q-128-65-80-65Z'} fill={dark}/>
  {s.fluffy&&<path fill={c} d={down?'M-84-39Q-137-18-163-52Q-170-18-105-16Z':run?'M-71-114Q-123-99-179-130Q-168-108-140-103L-153-102Q-124-85-89-91Z':'M-80-98Q-139-110-114-137Q-111-144-99-140Q-126-174-149-143Q-166-101-104-80Z'}/>}
- <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="24" stroke={dark}>
+ </g><g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="24" stroke={dark}>
  <path d={down?'M56-34L94-13H145':run?'M46-93L66-46L104-64':'M52-80L75-13H85'}/>
  <path d={down?'M-84-31L-52-14H-21':run?'M-62-91L-77-47L-111-42':'M-64-70L-46-44L-55-13H-42'}/>
  </g>
@@ -61,10 +61,10 @@ export function Pup({style:s}:{style:PupStyle}){
  </g>}
  </g>:<>
  <ellipse rx="102" ry="10" fill="#a96233" opacity=".23"/>
- {s.fluffy?<><path fill={dark} d="M-44-9Q-112-1-118-51L-110-47Q-124-85-91-100Q-64-112-57-88Q-81-91-77-67L-71-75Q-73-52-42-58Z"/>
+ <g className="wag">{s.fluffy?<><path fill={dark} d="M-44-9Q-112-1-118-51L-110-47Q-124-85-91-100Q-64-112-57-88Q-81-91-77-67L-71-75Q-73-52-42-58Z"/>
  <path fill={c} d="M-112-56Q-118-96-78-96Q-104-86-97-66L-91-72Q-86-42-52-36L-57-20Q-97-20-112-56"/>
  </>:<path stroke={dark} strokeWidth="16" strokeLinecap="round" fill="none" d="M-39-12Q-102-2-108-58"/>}
- <path fill={dark} d="M-53-83Q-92-36-61-8Q-80 2-45 1H47Q78 2 63-10Q88-42 53-83Z"/>
+ </g><path fill={dark} d="M-53-83Q-92-36-61-8Q-80 2-45 1H47Q78 2 63-10Q88-42 53-83Z"/>
  <path fill={c} d={s.fluffy?'M-49-132Q-89-106-78-73L-72-81Q-75-51-43-30L-45-40Q0-9 43-37L40-28Q75-48 72-79L78-70Q89-112 45-136Z':'M-43-133Q-78-29 0-26Q78-29 43-133Z'}/>
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
  <path fill={c} d="M12-53L14-7Q6 4 38 1Q47-2 38-12L42-54Z"/>
@@ -88,9 +88,9 @@ export function Pup({style:s}:{style:PupStyle}){
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
  <path d="M20-20Q27-25 34-20" fill="none" stroke={light} strokeWidth="5" strokeLinecap="round"/>
  {s.eyes===3?<path d="M16 0Q27-14 38 0" fill="none" stroke="#120f17" strokeWidth="6" strokeLinecap="round"/>:<>
- <circle cx="27" cy="-2" r={s.eyes===2?13:10} fill="#14121b" stroke={s.eyes===1?"#74bddc":"#996b4d"} strokeWidth={s.eyes===1?4:2}/>
+ <g className="blink"><circle cx="27" cy="-2" r={s.eyes===2?13:10} fill="#14121b" stroke={s.eyes===1?"#74bddc":"#996b4d"} strokeWidth={s.eyes===1?4:2}/>
  <circle cx="24" cy="-5" r="3.6" fill="#fffaf0"/>
- <circle cx="31" cy="2" r="1.4" fill="#fffaf0"/></>}
+ <circle cx="31" cy="2" r="1.4" fill="#fffaf0"/></g></>}
  </g>)}
  <g transform={flat?'translate(0 -9) scale(1.23 .89)':long?'translate(0 3) scale(.85 1.1)':undefined}>
  <path fill={flat?dark:s.blaze?bib:light} d="M-32 24Q-35 10-16 7Q0-2 16 7Q35 10 32 24Q28 48 0 49Q-28 48-32 24"/>

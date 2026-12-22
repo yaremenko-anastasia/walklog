@@ -1,3 +1,4 @@
+import {House,History,Trophy,UserRound,Sun,Moon,Monitor,CloudSun} from 'lucide-react'
 import {Rewards,Level,score} from './Rewards'
 import {readRoute,routeKey,RouteMap,lengthLabel,parseGPX,type Track} from './Route'
 import {MapPinned} from 'lucide-react'
@@ -40,10 +41,27 @@ function load(mode:string):Data{
 }
 function App({link}:{link?:Link}){
  const {i:locale,lang,t,join}=useLocale()
- const date=(v:number)=>new Date(v).toLocaleDateString(lang,{month:'short',day:'numeric'})
+ const date=(v:number)=>new Date(v).toLocaleDateString(lang,{month:'short',day:'numeric',year:new Date(v).getFullYear()===new Date().getFullYear()?undefined:'numeric'})
  const duration=(ms:number)=>(ms<min?'<1':Math.floor(ms/min))+' '+t('min')
  const [mode,setMode]=useState(()=>localStorage.getItem(key+'mode')||'demo')
  const [data,set]=useState(()=>link?.doc.body??load(mode)),[index,choose]=useState(link?.doc.slot??0),[now,tick]=useState(Date.now)
+ const [page,go]=useState(0)
+ const [limit,more]=useState(30)
+ const [theme,paint]=useState(localStorage.getItem('wl-theme')||'system')
+ useEffect(()=>{
+ const query=matchMedia('(prefers-color-scheme: dark)')
+ function apply(){
+ const dark=theme==='dark'||(theme==='system'&&query.matches)
+ document.documentElement.dataset.theme=dark?'dark':'light'
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#10241f':'#f5f7f1')
+ }
+ apply();query.addEventListener('change',apply)
+ return()=>query.removeEventListener('change',apply)
+ },[theme])
+ function navigate(i:number,d?:number){
+ go(i);select(d);more(30);window.scrollTo(0,0)
+ }
+ const tabs=['navHome','navHistory','navStats','navRewards','navProfile']
  const [gain,earned]=useState('')
  useEffect(()=>{if(!gain)return;const id=setTimeout(()=>earned(''),4200);return()=>clearTimeout(id)},[gain])
  const [panel,open]=useState(''),[draft,edit]=useState<Walk>(),[error,warn]=useState(''),[filter,select]=useState<number>()
@@ -62,7 +80,7 @@ function App({link}:{link?:Link}){
  const sorted=[...walks].sort((a,b)=>b.end-a.end),last=sorted[0]
  const days=Array.from({length:7},(_,i)=>day(now,i-6))
  const label=(v:number)=>day(v)===day(now)?t('Today'):day(v)===day(now,-1)?t('Yesterday'):date(v)
- const list=sorted.filter(w=>filter===undefined? w.end>=days[0]:day(w.end)===filter)
+ const list=sorted.filter(w=>filter===undefined||day(w.end)===filter)
  const sums=days.map(d=>walks.reduce((a,w)=>a+(day(w.end)===d?w.end-w.start:0),0))
  const week=sums.reduce((a,b)=>a+b,0)
  useEffect(()=>{const t=setInterval(()=>tick(Date.now()),1000)
@@ -127,28 +145,50 @@ function App({link}:{link?:Link}){
  const pup=originalPup&&rewards.items.some(item=>item.hat===originalPup.hat&&item.value<item.goal)?{...originalPup,hat:0}:originalPup
  const titles:Record<string,string>={wardrobe:'dogPrizes',rewards:'dogPrizes',routes:'allRoutes',progress:'monthView',weather:'parkSky',photo:'photo',settings:'Your household',switch:'Who’s walking?',finish:'How was the walk?',edit:'Edit walk',add:'Log a past walk',cancel:'Cancel this walk?',delete:'Delete this walk?'}
  const alert=error&&<p role="alert">{t(error)}</p>
- return <Rewards.Provider value={rewards}><main>
- <header><div className="logo"><PawPrint fill="currentColor"/>WalkLog</div><div className="tools"><button className="person" aria-label={t('Who’s walking?')+' '+display(who)} title={display(who)} onClick={()=>show('switch')}>{avatar(who)}<span>{display(who)}</span><ChevronDown size={16}/></button><button aria-label={t('Household settings')} onClick={()=>show('settings')}><Settings2 size={20}/></button></div></header>
+ return <Rewards.Provider value={rewards}><main className="app" data-page={page}>
+ <header><div className="logo"><PawPrint fill="currentColor"/>WalkLog</div><div className="tools"><button className="person" aria-label={t('Who’s walking?')+' '+display(who)} title={display(who)} onClick={()=>show('switch')}>{avatar(who)}<span>{display(who)}</span><ChevronDown size={16}/></button><button aria-label={t('Household settings')} onClick={()=>navigate(4)}><Settings2 size={20}/></button></div></header>
+ {page!==0&&<h1 className="pageTitle">{t(tabs[page])}</h1>}
+ {active&&page!==0&&<button className="liveStrip" onClick={()=>navigate(0)}><Footprints size={18}/>{t('Out for a walk')} · {timer(Math.max(0,Math.floor((now-active.start)/1000)))}<ChevronRight size={17}/></button>}
+ {page===4&&<section className="prefs">
+ <button onClick={()=>show('photo')}><Camera size={20}/>{t('studio')}<ChevronRight size={17}/></button>
+ <button onClick={()=>show('settings')}><UsersRound size={20}/>{t('Your household')}<ChevronRight size={17}/></button>
+ <button onClick={()=>show('weather')}><CloudSun size={20}/>{t('parkSky')}<ChevronRight size={17}/></button>
+ <h2>{t('themeName')}</h2>
+ <div className="themes">{[Monitor,Sun,Moon].map((Icon,i)=>{
+ const id=['system','light','dark'][i]
+ return <button key={id} aria-pressed={theme===id} onClick={()=>{localStorage.setItem('wl-theme',id);paint(id)}}><Icon size={17}/>{t('theme'+i)}</button>})}</div>
+ </section>}
  {link?<><div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div><Reminders onPlan={setPlan}/></>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
- {client&&<button onClick={()=>{localStorage.setItem('walklog-cloud','yes');location.reload()}}>{t('Open shared log')}</button>}</>}
+ {page===4&&client&&<button onClick={()=>{localStorage.setItem('walklog-cloud','yes');location.reload()}}>{t('Open shared log')}</button>}</>}
  {!panel&&alert}
- <section className="hero" data-sky={sky.phase}><Park sky={sky} livePose={livePose} pup={pup} photo={portrait}/><button className="photoButton" aria-label={t(portrait?'editPhoto':'addPhoto')+' · '+display(dog)} onClick={()=>show('photo')}><Camera size={18}/>{t(portrait?'editPhoto':'addPhoto')}</button><div className="copy">
+ {gain&&<div role="status" className="xpGain">{gain.includes(t('dogLevel'))&&Array.from({length:12},(_,i)=><i key={i} style={{left:(i*9-1)+'%',animationDelay:(i%4)*.08+'s'}}/>)}<Trophy size={18}/>{gain}</div>}
+ {page===0&&<><section className="hero" data-sky={sky.phase}><Park sky={sky} livePose={livePose} pup={pup} photo={portrait}/><button className="photoButton" aria-label={t(pup?'studio':portrait?'editPhoto':'addPhoto')+' · '+display(dog)} onClick={()=>show('photo')}><Camera size={18}/>{t(pup?'studio':portrait?'editPhoto':'addPhoto')}</button><div className="copy">
  <div className="tag"><i/>{active?t('Out for a walk'):t('At home')}</div>
  <h1>{t(active?'# is out':'#’s walks').replace('#',()=>display(dog))}</h1>
  {active?<><strong className="timer">{timer(Math.max(0,Math.floor((now-active.start)/1000)))}</strong><p>{display(active.who)} · {day(active.start)!==day(now)&&date(active.start)+' '}{time(active.start)}</p></>:last?<p>{t('Last walk')} · <strong>{display(last.who)}</strong><br/>{label(last.end)} · {time(last.end)} · {duration(last.end-last.start)}</p>:<p>{t('No walks yet. Ready to go?')}</p>}
  <div className="actions">{active?<><button className="primary" onClick={()=>form(active)}><Square size={15} fill="currentColor"/>{t('Finish walk')}</button><button onClick={()=>show('cancel')}>{t('Cancel')}</button></>:<button className="primary" onClick={start}><Footprints size={21}/>{t('Start walk')}<ArrowRight size={19}/></button>}</div>
  </div></section>
- {gain&&<div role="status" className="xpGain">{gain}</div>}
- <Level open={()=>show('rewards')}/>
+
+ <div className="daily">
+ <button onClick={()=>navigate(1,today)}><Footprints size={18}/><strong>{walks.filter(w=>day(w.end)===today).length}</strong>{t('Today')}</button>
+ <button onClick={()=>navigate(2)}><Clock3 size={18}/><strong>{duration(sums[6])}</strong>{t('Time outside')}</button>
+ <button onClick={()=>navigate(3)}><Trophy size={18}/><strong>{rewards.streak}</strong>{t('streakDays')}</button>
+ </div>
+ <Level open={()=>navigate(3)}/>
  <div className="mapTools">{sky.control(()=>show('weather'))}{maps.size>0&&<button onClick={()=>show('routes')}><MapPinned size={17}/>{t('allRoutes')} · {maps.size}</button>}</div>
- <div className="grid"><section className="history"><div className="row"><h2>{filter===undefined?t('Recent walks'):label(filter)}</h2><button onClick={()=>form()}><Plus size={18}/>{t('Log walk')}</button></div>
- {filter!==undefined&&<button onClick={()=>select(undefined)}>{t('Show all seven days')} <X size={14}/></button>}
- {!list.length&&<div className="empty"><Footprints/><p>{t(filter===undefined?'No walks this week':'No walks this day')}</p></div>}
- {list.map(w=><button className="entry" key={w.id} onClick={()=>form(w)}>{avatar(w.who)}<span><strong>{display(w.who)} · {label(w.end)}</strong><small>{day(w.start)!==day(w.end)&&date(w.start)+' '}{time(w.start)} – {time(w.end)}</small>{maps.has(w.id)&&<small>GPS · {lengthLabel(maps.get(w.id)!)}</small>}{w.note&&<em>{!link&&demo&&['Met a new friend at the park.','Took the quiet route by the river.'].includes(w.note)?t(w.note):w.note}</em>}</span><span className="length">{duration(w.end-w.start)}</span><ChevronRight size={17}/></button>)}</section>
- <aside><h2><ChartNoAxesColumn size={22}/>{t('Last 7 days')}</h2><div className="stats"><div><strong>{walks.filter(w=>w.end>=days[0]).length}</strong>{t('Walks')}</div><div><strong>{Math.floor(week/3600000)} {t('h')} {Math.floor(week/min)%60} {t('min')}</strong>{t('Time outside')}</div></div>
- <div className="bars">{days.map((d,i)=><button key={d} aria-label={date(d)+', '+Math.floor(sums[i]/min)+ ' '+t('min')} aria-pressed={filter===d} onClick={()=>select(filter===d?undefined:d)}><small>{Math.floor(sums[i]/min)}</small><span style={{height:4+80*sums[i]/Math.max(...sums,1)}}/>{new Date(d).toLocaleDateString(lang,{weekday:'short'})}</button>)}</div>
- <p>{t('Minutes per day · Tap a day to filter')}</p><button className="monthLink" onClick={()=>show('progress')}>{t('monthView')}<ChevronRight size={17}/></button></aside></div>
- {panel&&<dialog aria-labelledby="title" onCancel={()=>show('')}><div className="row"><h2 id="title">{t(titles[panel])}</h2><button aria-label={t('Close')} onClick={()=>show('')}><X/></button></div>
+ </>}
+ {page===1&&<section className="history pane"><div className="row"><h2>{filter===undefined?t('allWalks'):label(filter)}</h2><button onClick={()=>form()}><Plus size={18}/>{t('Log walk')}</button></div>
+ {filter!==undefined&&<button onClick={()=>select(undefined)}>{t('allWalks')} <X size={14}/></button>}
+ {!list.length&&<div className="empty"><Footprints/><p>{t(filter===undefined?'emptyLog':'No walks this day')}</p></div>}
+ {list.slice(0,limit).map(w=><button className="entry" key={w.id} onClick={()=>form(w)}>{avatar(w.who)}<span><strong>{display(w.who)} · {label(w.end)}</strong><small>{day(w.start)!==day(w.end)&&date(w.start)+' '}{time(w.start)} – {time(w.end)}</small>{maps.has(w.id)&&<small>GPS · {lengthLabel(maps.get(w.id)!)}</small>}{w.note&&<em>{!link&&demo&&['Met a new friend at the park.','Took the quiet route by the river.'].includes(w.note)?t(w.note):w.note}</em>}</span><span className="length">{duration(w.end-w.start)}</span><ChevronRight size={17}/></button>)}
+ {limit<list.length&&<button className="monthLink" onClick={()=>more(limit+30)}>{t('moreList')}</button>}
+ </section>}
+ {page===2&&<div className="analysisGrid"><aside><h2><ChartNoAxesColumn size={22}/>{t('Last 7 days')}</h2><div className="stats"><div><strong>{walks.filter(w=>w.end>=days[0]).length}</strong>{t('Walks')}</div><div><strong>{Math.floor(week/3600000)} {t('h')} {Math.floor(week/min)%60} {t('min')}</strong>{t('Time outside')}</div></div>
+ <div className="bars">{days.map((d,i)=><button key={d} aria-label={date(d)+', '+Math.floor(sums[i]/min)+ ' '+t('min')} aria-pressed={filter===d} onClick={()=>navigate(1,d)}><small>{Math.floor(sums[i]/min)}</small><span style={{height:4+80*sums[i]/Math.max(...sums,1)}}/>{new Date(d).toLocaleDateString(lang,{weekday:'short'})}</button>)}</div>
+ <p>{t('Minutes per day · Tap a day to filter')}</p></aside><section className="pane"><Progress prizes={false} studio={()=>show('wardrobe')} data={data} now={now} display={display}/></section></div>}
+ {page===3&&<section className="pane prizePage"><Progress prizes studio={()=>show('wardrobe')} data={data} now={now} display={display}/></section>}
+ <nav className="dock" aria-label="WalkLog">{[House,History,ChartNoAxesColumn,Trophy,UserRound].map((Icon,i)=><button key={i} aria-current={page===i?'page':undefined} onClick={()=>navigate(i)}><Icon size={22} strokeWidth={page===i?2.5:1.8}/>{t(tabs[i])}</button>)}</nav>
+  {panel&&<dialog aria-labelledby="title" onCancel={()=>show('')}><div className="row"><h2 id="title">{t(titles[panel])}</h2><button aria-label={t('Close')} onClick={()=>show('')}><X/></button></div>
  {panel==='routes'?<div className="gpsChoice">
  <p>{t('gpsLocal')}</p>
  {sorted.filter(w=>maps.has(w.id)).map(w=><button className="entry" key={w.id} onClick={()=>form(w)}><MapPinned size={18}/><span>{date(w.end)} · {time(w.start)}<small>{display(w.who)}</small></span>{lengthLabel(maps.get(w.id)!)}</button>)}
