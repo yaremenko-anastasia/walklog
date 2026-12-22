@@ -64,3 +64,21 @@ button:disabled{opacity:.55;cursor:wait}
 .furOptions button{width:auto;background:#edf3ef;border-radius:24px;padding:8px 12px;font-size:13px;min-height:38px}
 .furOptions button[aria-pressed=true]{background:#155847;color:white}
 .photoEdit .furColors label{justify-content:stretch}.furColors input{min-width:100%}
+.clockGrid>div{position:relative;display:grid;place-items:center;height:50px;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.clockGrid>div>span{display:block;line-height:1.25;pointer-events:none}
+.clockGrid input[type=time]{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+@media(pointer:fine){.clockGrid>div:focus-within input[type=time]{opacity:1;background:#fafbf8}}
+.photoEdit .breed{display:block;margin:10px 0}
+.photoEdit .studio{padding:18px;text-align:left;width:min(450px,95vw);max-height:95dvh}
+.studio .row{justify-content:flex-start;gap:10px;flex-wrap:nowrap}
+.studio .row button{margin:0;border-radius:50%;background:#eef5ee;width:38px}
+.studio .scene{max-width:min(100%,41dvh);margin:12px auto}
+.studioTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.studioTabs button{background:#f3f6f1;flex-direction:column;gap:5px;padding:9px 1px;border-radius:12px;font-size:11px;overflow-wrap:anywhere;margin:0}
+.studioTabs button[aria-pressed=true],.picks button[aria-pressed=true]{background:#155847;color:white}
+.parts{min-width:0;border:none;padding:4px 0;margin:8px 0;max-height:32dvh;overflow:auto}
+.parts input[type=color]{padding:3px;height:38px;max-width:90px}
+.picks{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0 12px}
+.picks strong{flex:0 0 100%;font-size:14px}
+.picks button,.parts>button{width:auto;padding:8px 11px;border-radius:22px;background:#edf3ef;min-height:37px;font-size:13px;margin:2px 0}
+@media(max-width:370px){.photoEdit .studio{padding:12px}.studioTabs button{font-size:10px}}

@@ -1,4 +1,5 @@
-export type PupStyle={coat:string,ears:string,bib:string,fluffy:boolean,drop:boolean,blaze:boolean}
+import {traits} from './breed'
+export type PupStyle={breed?:string,eyes?:number,muzzle?:number,outfit?:number,hat?:number,glasses?:number,accent?:string,coat:string,ears:string,bib:string,fluffy:boolean,drop:boolean,blaze:boolean}
 export const spitz:PupStyle={coat:'#302e38',ears:'#25242e',bib:'#eeddd0',fluffy:true,drop:false,blaze:false}
 const hex=(n:number)=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0')
 function tint(c:string,n:number){
@@ -24,14 +25,20 @@ export async function sampleDog(src:string):Promise<PupStyle>{
  const ears=tone((x,y)=>y<30&&(x<34||x>62),.35)||coat
  const chest=tone((x,y)=>y>47&&y<79&&x>33&&x<63,.9)
  const brightness=(v:string)=>[1,3,5].reduce((a,i)=>a+parseInt(v.slice(i,i+2),16),0)
- return {coat,ears,bib:brightness(chest)>brightness(coat)+125?chest:coat,drop:im.width>im.height,fluffy:im.width<=im.height,blaze:false}
+ const stripe=tone((x,y)=>y>14&&y<36&&x>43&&x<53)
+ const blaze=brightness(stripe)>brightness(coat)+170
+ return {coat,ears,bib:blaze?stripe:brightness(chest)>brightness(coat)+125?chest:coat,drop:im.width>im.height,fluffy:im.width<=im.height,blaze}
 }
 export function Pup({style:s}:{style:PupStyle}){
+ const {big,flat:short,long:narrow,curly}=traits(typeof s.breed==='string'?s.breed:'')
+ const flat=s.muzzle?s.muzzle===2:short,long=s.muzzle?s.muzzle===3:narrow
+ const accent=tint(s.accent||'#e65b45',0),trim=tint(accent,-.23)
  const c=tint(s.coat,0),ear=tint(s.ears,0),bib=tint(s.bib,0),dark=tint(c,-.32),light=tint(c,.105)
  return <g transform="translate(310 282)">
  <ellipse rx="102" ry="10" fill="#a96233" opacity=".23"/>
- <path fill={dark} d="M-44-9Q-112-1-118-51L-110-47Q-124-85-91-100Q-64-112-57-88Q-81-91-77-67L-71-75Q-73-52-42-58Z"/>
+ {s.fluffy?<><path fill={dark} d="M-44-9Q-112-1-118-51L-110-47Q-124-85-91-100Q-64-112-57-88Q-81-91-77-67L-71-75Q-73-52-42-58Z"/>
  <path fill={c} d="M-112-56Q-118-96-78-96Q-104-86-97-66L-91-72Q-86-42-52-36L-57-20Q-97-20-112-56"/>
+ </>:<path stroke={dark} strokeWidth="16" strokeLinecap="round" fill="none" d="M-39-12Q-102-2-108-58"/>}
  <path fill={dark} d="M-53-83Q-92-36-61-8Q-80 2-45 1H47Q78 2 63-10Q88-42 53-83Z"/>
  <path fill={c} d={s.fluffy?'M-49-132Q-89-106-78-73L-72-81Q-75-51-43-30L-45-40Q0-9 43-37L40-28Q75-48 72-79L78-70Q89-112 45-136Z':'M-43-133Q-78-29 0-26Q78-29 43-133Z'}/>
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
@@ -39,24 +46,40 @@ export function Pup({style:s}:{style:PupStyle}){
  <path fill={light} d="M14-7Q25-17 38-10Q48 3 32 1H18Q9 0 14-7"/>
  </g>)}
  <path fill={bib} d={s.fluffy?'M-11-103Q-6-87-19-66L-11-70L-12-52L-5-58L1-41L8-60L14-53L12-71L19-67Q10-81 12-103Z':'M-19-104Q-18-64 0-50Q20-68 19-104Z'}/>
- <g transform="translate(0 -157) rotate(-6)">
+ {s.outfit===1&&<g><path fill={trim} d="M40-99L88-109L75-93L88-81L47-84Z"/><path fill={accent} d="M-57-105Q0-77 57-105Q44-75 4-48Q-36-65-57-105"/><path d="M-24-76L3-59L28-78" stroke="#fff4dd" strokeWidth="4" fill="none"/></g>}
+ {s.outfit===2&&<g><path fill={accent} d="M-49-111Q-82-96-70-42L-44-46L-42-26Q0-17 42-26L44-46L70-42Q82-96 49-111Z"/><path d="M-66-61Q0-45 66-61M-45-40Q0-31 45-40" fill="none" stroke="#ffefd0" strokeWidth="7"/></g>}
+ {s.outfit===3&&<g transform="translate(0 -82)"><path fill={accent} d="M0 0Q-42-33-37 0Q-42 33 0 0Q42 33 37 0Q42-33 0 0"/><circle r="10" fill={trim}/></g>}
+ <g transform={`translate(0 -157) rotate(-6) scale(${flat?1.12:long?.88:1} ${long?1.07:1})`}>
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
- <path fill={ear} d={s.drop?'M31-49Q92-52 90 23Q85 56 56 41L31-8Z':'M19-42Q59-91 67-77Q80-39 59-7Z'}/>
- {!s.drop&&<path fill="#b67a71" d="M35-43Q60-71 60-65L60-23Z"/>}
+ <g transform={big?"translate(-5 6) scale(1.18 1.15)":undefined}><path fill={ear} d={s.drop?'M31-49Q92-52 90 23Q85 56 56 41L31-8Z':'M19-42Q59-91 67-77Q80-39 59-7Z'}/>
+ {!s.drop&&<path fill="#b67a71" d="M35-43Q60-71 60-65L60-23Z"/>}</g>
  </g>)}
  <path fill={c} d={s.fluffy?'M-69-7Q-66-53-21-57L-28-61Q-7-66 9-60L4-66Q61-63 70-7L77-14Q84 15 69 29L78 27Q65 51 36 55L41 60Q0 74-39 60L-34 55Q-66 52-78 25L-68 29Q-86 10-76-16Z':'M-61-4C-60-78 60-78 61-4Q69 61 0 61Q-69 61-61-4'}/>
+ {curly&&[-2,-1,0,1,2].map(k=><circle key={k} cx={k*24} cy={-55+k*k*5} r="21" fill={c}/>)}
+ {s.breed==='dalmatian'&&<g fill={ear===c?'#343039':ear}><ellipse cx="-29" cy="-7" rx="22" ry="26"/><circle cx="37" cy="-31" r="12"/><circle cx="43" cy="24" r="9"/></g>}
  {s.blaze&&<path fill={bib} d="M-11-51Q-5-16-21 20H21Q5-17 11-51Q0-55-11-51"/>}
  {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
  <path d="M20-20Q27-25 34-20" fill="none" stroke={light} strokeWidth="5" strokeLinecap="round"/>
- <circle cx="27" cy="-2" r="10" fill="#14121b" stroke="#996b4d" strokeWidth="2"/>
+ {s.eyes===3?<path d="M16 0Q27-14 38 0" fill="none" stroke="#120f17" strokeWidth="6" strokeLinecap="round"/>:<>
+ <circle cx="27" cy="-2" r={s.eyes===2?13:10} fill="#14121b" stroke={s.eyes===1?"#74bddc":"#996b4d"} strokeWidth={s.eyes===1?4:2}/>
  <circle cx="24" cy="-5" r="3.6" fill="#fffaf0"/>
- <circle cx="31" cy="2" r="1.4" fill="#fffaf0"/>
+ <circle cx="31" cy="2" r="1.4" fill="#fffaf0"/></>}
  </g>)}
- <path fill={s.blaze?bib:light} d="M-32 24Q-35 10-16 7Q0-2 16 7Q35 10 32 24Q28 48 0 49Q-28 48-32 24"/>
+ <g transform={flat?'translate(0 -9) scale(1.23 .89)':long?'translate(0 3) scale(.85 1.1)':undefined}>
+ <path fill={flat?dark:s.blaze?bib:light} d="M-32 24Q-35 10-16 7Q0-2 16 7Q35 10 32 24Q28 48 0 49Q-28 48-32 24"/>
  <path fill="#1b1721" d="M-25 22Q-10 31 0 22Q10 31 25 22Q19 46 0 46Q-19 46-25 22"/>
  <path fill="#ff8877" d="M-11 35Q0 29 11 35V45C10 59-10 59-11 45Z"/>
  <path stroke="#ce5951" strokeWidth="2" d="M0 33v9"/>
  <path fill="#14141a" d="M-12 11C-14 2 14 2 12 11Q0 30-12 11"/>
  <path stroke="#78747c" strokeWidth="3" strokeLinecap="round" d="M-6 9l5-1"/>
+ </g>
+ {!!s.glasses&&<g stroke={s.glasses===2?'#262335':accent} strokeWidth="5" fill={s.glasses===2?'#2e324a':'none'}>
+ <path d="M-9-5Q0-10 9-5M-47-6L-65-14M47-6L65-14" fill="none"/>
+ {[-1,1].map(d=><g key={d} transform={`scale(${d} 1)`}>
+ {s.glasses===2?<><rect x="8" y="-17" width="42" height="32" rx="11"/><path d="M16 3L28-10M26 4L38-9" stroke="#727994" strokeWidth="3"/></>:<circle cx="28" cy="-3" r="19"/>}
+ </g>)}</g>}
+ {s.hat===1&&<g transform="rotate(8)"><path fill={accent} d="M-49-49Q-45-94 0-94Q45-94 49-49Z"/><path fill={trim} d="M-45-52Q11-59 62-43Q51-32 6-39Z"/><circle cy="-70" r="10" fill="#ffedc4"/></g>}
+ {s.hat===2&&<g><path fill={accent} d="M-52-50Q-48-102 0-102Q48-102 52-50Z"/><rect x="-57" y="-62" width="114" height="19" fill={trim} rx="9"/><circle cy="-104" r="14" fill="#fff3cf"/></g>}
+ {s.hat===3&&<g transform="translate(43 -48)">{[0,60,120,180,240,300].map(a=><ellipse key={a} transform={`rotate(${a})`} cy="-14" rx="9" ry="13" fill="#fffaec"/>)}<circle r="11" fill="#ffbb39"/></g>}
  </g></g>
 }
