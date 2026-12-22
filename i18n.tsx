@@ -3,6 +3,25 @@ import {Globe2} from 'lucide-react'
 const langs=['en','uk','vi','zh-Hans','ja']
 const labels=['English','Українська','Tiếng Việt','简体中文','日本語']
 const table:Record<string,string[]>={
+portrait:["Portrait", "Портрет", "Chân dung", "肖像", "ポートレート"],
+inPark:["In the park", "У парку", "Trong công viên", "公园里", "公園で"],
+tapDog:["Tap your dog to remove the background on this device. A full-body photo works best.", "Торкнися песика, щоб прибрати фон на цьому пристрої. Найкраще підійде фото на повний зріст.", "Chạm vào chó để xóa nền trên thiết bị. Nên dùng ảnh toàn thân.", "轻点狗狗，在本机移除背景。建议使用全身照。", "犬をタップすると端末上で背景を削除します。全身写真がおすすめです。"],
+processing:["Cutting out your dog… The first download may take a moment.", "Виділяємо песика… Перше завантаження може зайняти трохи часу.", "Đang tách ảnh… Lần đầu có thể mất một lúc.", "正在抠图，首次加载可能需要一点时间。", "切り抜き中です。初回は少し時間がかかります。"],
+maskError:["Could not isolate your dog. Check your connection or try another photo.", "Не вдалося виділити песика. Перевір інтернет або спробуй інше фото.", "Không thể tách ảnh. Kiểm tra mạng hoặc thử ảnh khác.", "无法抠图，请检查网络或换张照片。", "切り抜けませんでした。通信を確認するか別の写真をお試しください。"],
+again:["Select again", "Виділити ще раз", "Chọn lại", "重新选择", "選び直す"],
+reminders:["Walk reminders", "Нагадування про прогулянки", "Nhắc đi dạo", "散步提醒", "散歩の通知"],
+howMany:["How many walks a day?", "Скільки разів на день ви гуляєте?", "Mỗi ngày đi dạo mấy lần?", "每天散步几次？", "一日に何回散歩しますか？"],
+walkWhen:["Usual walk times", "Коли ви зазвичай гуляєте?", "Giờ đi dạo thường ngày", "通常散步时间", "いつもの散歩時間"],
+notify:["Remind me at these times every day", "Нагадувати мені щодня в цей час", "Nhắc tôi mỗi ngày vào các giờ này", "每天在这些时间提醒我", "毎日この時間に通知する"],
+personalSchedule:["Only your schedule changes. Notifications go to the last device you enable.", "Зміниться лише твій розклад. Нагадування надходитимуть на останній пристрій, де ти їх увімкнеш.", "Chỉ thay đổi lịch của bạn. Thông báo gửi tới thiết bị được bật gần nhất.", "只更改你的安排。提醒将发送到最后启用的设备。", "自分の予定だけが変わります。最後に有効にした端末に通知します。"],
+enablePlan:["Save and enable reminders", "Зберегти й увімкнути нагадування", "Lưu và bật nhắc nhở", "保存并开启提醒", "保存して通知を有効にする"],
+savePlan:["Save without reminders", "Зберегти без нагадувань", "Lưu không nhắc", "保存并关闭提醒", "通知なしで保存"],
+planError:["Could not sync. Reopen and try again.", "Не вдалося синхронізувати. Відкрий ще раз і повтори.", "Không thể đồng bộ. Mở lại và thử lại.", "同步失败，请重新打开再试。", "同期できません。開き直してください。"],
+deviceHelp:["Open WalkLog from your Home Screen and allow notifications in Settings (iOS 16.4+).", "Відкрий WalkLog з початкового екрана й дозволь сповіщення в Параметрах (iOS 16.4+).", "Mở WalkLog từ màn hình chính và cho phép thông báo (iOS 16.4+).", "请从主屏幕打开并在设置中允许通知（iOS 16.4+）。", "ホーム画面から開き、設定で通知を許可してください（iOS 16.4以降）。"],
+differentTimes:["Choose a different time for each walk.", "Вкажи різний час для кожної прогулянки.", "Chọn giờ khác nhau cho mỗi lần.", "每次散步请选择不同时间。", "それぞれ異なる時間を選んでください。"],
+later:["Later", "Пізніше", "Để sau", "稍后", "あとで"],
+planOn:["Reminders on", "Нагадування увімкнено", "Đã bật nhắc nhở", "提醒已开启", "通知オン"],
+planOff:["Reminders off", "Нагадування вимкнено", "Đã tắt nhắc nhở", "提醒已关闭", "通知オフ"],
 
  "photo": [
   "Dog photo",

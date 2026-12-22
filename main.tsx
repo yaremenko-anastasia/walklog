@@ -1,3 +1,4 @@
+import {Reminders} from "./Reminders"
 import {Photo,validPhoto} from './Photo'
 import {Language,useLocale} from './i18n'
 import {Cloud,client,type Link} from './Cloud'
@@ -52,7 +53,7 @@ function App({link}:{link?:Link}){
  useEffect(()=>{const t=setInterval(()=>tick(Date.now()),1000)
  const refresh=(e:StorageEvent)=>{if(!link&&e.key===key+mode){set(load(mode));open('');warn('This log was updated in another tab.')}}
  window.addEventListener('storage',refresh);return()=>{clearInterval(t);window.removeEventListener('storage',refresh)}},[mode])
- useEffect(()=>{if(panel){const d=document.querySelector('dialog')!;d.showModal();return()=>d.close()}},[panel])
+ useEffect(()=>{if(panel){const d=document.querySelector<HTMLDialogElement>('main > dialog')!;d.showModal();return()=>d.close()}},[panel])
  function show(s:string){warn('');open(s)}
  async function save(d:Data){
  if(link){
@@ -88,7 +89,7 @@ function App({link}:{link?:Link}){
  const alert=error&&<p role="alert">{t(error)}</p>
  return <main>
  <header><div className="logo"><PawPrint fill="currentColor"/>WalkLog</div><div className="tools"><button className="person" aria-label={t('Who’s walking?')+' '+display(who)} title={display(who)} onClick={()=>show('switch')}>{avatar(who)}<span>{display(who)}</span><ChevronDown size={16}/></button><button aria-label={t('Household settings')} onClick={()=>show('settings')}><Settings2 size={20}/></button></div></header>
- {link?<div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
+ {link?<><div className="mode"><span>{t('Shared · Updates every 5 seconds')}</span></div><Reminders/></>:<><div className="mode"><span>{demo?t('Demo · Sample walks'):t('My walks')} · {t("This browser only")}</span><button onClick={change}>{demo?t('Use my own log'):t('View demo')} <ArrowRight size={15}/></button></div>
  {client&&<button onClick={()=>{localStorage.setItem('walklog-cloud','yes');location.reload()}}>{t('Open shared log')}</button>}</>}
  {!panel&&alert}
  <section className="hero"><Park photo={portrait}/><button className="photoButton" aria-label={t(portrait?'editPhoto':'addPhoto')+' · '+display(dog)} onClick={()=>show('photo')}><Camera size={18}/>{t(portrait?'editPhoto':'addPhoto')}</button><div className="copy">

@@ -39,3 +39,17 @@ button:disabled{opacity:.55;cursor:wait}
 .photoEdit input[type=range]{width:53%;padding:0;margin:0;accent-color:#155847;height:36px}
 .photoEdit p{font-size:15px}.photoEdit>svg{margin:20px auto;color:#40836c}.photoEdit button{width:100%;margin-top:6px}
 @media(max-width:600px){.photoButton{bottom:10px;right:10px;font-size:12px;padding:7px 11px}.hero:has(.park image) .park{margin-top:-4px}.hero:has(.park image) .photoButton{bottom:8px}.hero:has(.park image){padding-bottom:30px;background-color:#40836c}.hero:has(.park image):after{content:"";height:31px;background:#40836c;position:absolute;inset:auto 0 0;z-index:-1}}
+
+.scene{background:#e2efe6;border-radius:18px;overflow:hidden;margin:14px auto}
+.scene .park{position:static;display:block;width:100%;mask-image:none;margin:0}
+.photoEdit .pickDog{display:block;margin:0 auto;padding:0;width:fit-content;min-height:0;overflow:hidden;border:0;cursor:crosshair}
+.photoEdit .pickDog img{width:auto;max-width:100%;height:auto;max-height:34dvh;aspect-ratio:auto;border-radius:0;margin:0}
+.choices{display:flex;gap:6px}
+.choices button[aria-pressed=true]{background:#155847;color:white}
+.remind{display:flex;justify-content:flex-end;margin:0 0 6px}
+.remind>button{background:#e1efe7;color:#155847;padding:8px 15px;border-radius:22px;font-size:14px}
+.remind fieldset{padding:0;margin:14px 0 0;min-width:0;border:0}
+.remind .clockGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.remind .notify{display:flex;align-items:center;gap:10px;margin-top:18px}
+.notify input{accent-color:#155847;width:21px;height:21px;flex:none;margin:0}
+.remind dialog>button{width:100%;margin-top:6px}

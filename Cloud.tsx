@@ -66,7 +66,10 @@ export function Cloud({render}:{render:(link:Link)=>React.ReactNode}){
  const {error,data}=signup?await client.auth.signUp({...params,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword(params)
  if(error)say('Check your email and password or try Google.');else if(!data.session)say('Check your email to confirm, then sign in on this phone.')
  }catch{say('Connection unavailable. Try again.')}finally{block(false)}}
- const tools=<div className="cloudtools">{leave}{email&&<button disabled={busy} onClick={()=>client?.auth.signOut({scope:'local'})}>{t('Sign out')}</button>}</div>
+ const tools=<div className="cloudtools">{leave}{email&&<button disabled={busy} onClick={async()=>{
+ try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager?.getSubscription();await sub?.unsubscribe()}catch{}
+ await client?.auth.signOut({scope:'local'})
+ }}>{t('Sign out')}</button>}</div>
  const notice=msg&&<p role="alert">{t(msg)} <button onClick={()=>location.reload()}>{t('Refresh')}</button></p>
  if(!doc)return <main className="connect"><aside><h2><UsersRound/> WalkLog · {t('Shared log')}</h2>
  {!client?<p>{t('Cloud setup is pending. Local walks stay on this device.')}</p>:!email?<><p>{t('Use your own Google account on each phone. Your local walks stay separate.')}</p>
