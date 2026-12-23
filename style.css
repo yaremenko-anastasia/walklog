@@ -284,3 +284,19 @@ body:has(.app:not([data-page="4"])) .lang,body:has(.app:not([data-page="4"])) .c
 .xpGain i:nth-child(3n){background:#ff8c74}
 @keyframes burst{0%{opacity:0;transform:translateY(0)}35%{opacity:1;transform:translateY(-80px) rotate(140deg)}100%{opacity:0;transform:translateY(10px) rotate(340deg)}}
 }
+.app .dock{grid-template-columns:repeat(6,minmax(0,1fr))}
+.app .dock button{font-size:clamp(9px,2.5vw,12px);padding-inline:0}
+.training{padding:18px;max-width:680px;margin:auto}
+.trainer,.training form,.cmdRow{display:flex;gap:8px;align-items:center}
+.trainer b{margin-left:auto}
+.training progress{width:100%;accent-color:var(--accent);height:10px;margin:12px 0 18px}
+.training form input,.cmdRow select{margin:0;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--page);color:var(--ink);font-size:16px;min-height:44px}
+.training form input{flex:1;width:0}
+.training form button{background:var(--green);color:white;border-radius:14px;min-width:46px;min-height:46px}
+.training form button:disabled{opacity:.5}
+.cmdGroup h2{font-size:15px;color:var(--accent);background:var(--wash);border-radius:12px;padding:10px;margin:20px 0 4px}
+.cmdRow{border-bottom:1px solid var(--line);padding:7px 0}
+.cmdRow strong{overflow-wrap:anywhere;flex:1}
+.cmdRow select{width:auto;max-width:54%;font-size:14px;padding:6px}
+.cmdRow button{padding:5px;color:var(--muted)}
+.training .trainer b{width:auto;height:auto;white-space:nowrap;border-radius:15px;padding:4px 10px;flex:none}.training .trainer strong{overflow-wrap:anywhere}

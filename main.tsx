@@ -1,3 +1,5 @@
+import {Commands,type Skill} from './Commands'
+import {GraduationCap} from 'lucide-react'
 import {House,History,Trophy,UserRound,Sun,Moon,Monitor,CloudSun} from 'lucide-react'
 import {Rewards,Level,score} from './Rewards'
 import {readRoute,routeKey,RouteMap,lengthLabel,parseGPX,type Track} from './Route'
@@ -17,7 +19,7 @@ import {Camera,UsersRound,PawPrint,ArrowRight,Square,ChevronDown,ChevronRight,Pl
 import {Park} from './Park'
 import './style.css'
 type Walk={id:string,start:number,end:number,who:string,note:string}
-export type Data={pup?:PupStyle|null,photo?:string,aliases?:Record<string,string[]>,dog:string,people:string[],walks:Walk[],active?:Walk}
+export type Data={skills?:Skill[],pup?:PupStyle|null,photo?:string,aliases?:Record<string,string[]>,dog:string,people:string[],walks:Walk[],active?:Walk}
 const key='walklog-v1-',min=60000
 const day=(t:number,i=0)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return +d}
 const time=(t:number)=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
@@ -61,7 +63,7 @@ function App({link}:{link?:Link}){
  function navigate(i:number,d?:number){
  go(i);select(d);more(30);window.scrollTo(0,0)
  }
- const tabs=['navHome','navHistory','navStats','navRewards','navProfile']
+ const tabs=['navHome','navHistory','navStats','navRewards','navProfile','navCommands']
  const [gain,earned]=useState('')
  useEffect(()=>{if(!gain)return;const id=setTimeout(()=>earned(''),4200);return()=>clearTimeout(id)},[gain])
  const [panel,open]=useState(''),[draft,edit]=useState<Walk>(),[error,warn]=useState(''),[filter,select]=useState<number>()
@@ -187,7 +189,8 @@ function App({link}:{link?:Link}){
  <div className="bars">{days.map((d,i)=><button key={d} aria-label={date(d)+', '+Math.floor(sums[i]/min)+ ' '+t('min')} aria-pressed={filter===d} onClick={()=>navigate(1,d)}><small>{Math.floor(sums[i]/min)}</small><span style={{height:4+80*sums[i]/Math.max(...sums,1)}}/>{new Date(d).toLocaleDateString(lang,{weekday:'short'})}</button>)}</div>
  <p>{t('Minutes per day · Tap a day to filter')}</p></aside><section className="pane"><Progress prizes={false} studio={()=>show('wardrobe')} data={data} now={now} display={display}/></section></div>}
  {page===3&&<section className="pane prizePage"><Progress prizes studio={()=>show('wardrobe')} data={data} now={now} display={display}/></section>}
- <nav className="dock" aria-label="WalkLog">{[House,History,ChartNoAxesColumn,Trophy,UserRound].map((Icon,i)=><button key={i} aria-current={page===i?'page':undefined} onClick={()=>navigate(i)}><Icon size={22} strokeWidth={page===i?2.5:1.8}/>{t(tabs[i])}</button>)}</nav>
+ {page===5&&<Commands dog={display(dog)} value={data.skills} blocked={!!link?.blocked} save={skills=>save({...data,skills})}/>}
+ <nav className="dock" aria-label="WalkLog">{[House,History,ChartNoAxesColumn,Trophy,UserRound,GraduationCap].map((Icon,i)=><button style={{order:i===4?6:i}} key={i} aria-current={page===i?'page':undefined} onClick={()=>navigate(i)}><Icon size={22} strokeWidth={page===i?2.5:1.8}/>{t(tabs[i])}</button>)}</nav>
   {panel&&<dialog aria-labelledby="title" onCancel={()=>show('')}><div className="row"><h2 id="title">{t(titles[panel])}</h2><button aria-label={t('Close')} onClick={()=>show('')}><X/></button></div>
  {panel==='routes'?<div className="gpsChoice">
  <p>{t('gpsLocal')}</p>
