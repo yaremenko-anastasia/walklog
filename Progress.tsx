@@ -1,3 +1,4 @@
+import {TrainingAwards} from './Commands'
 import {Level,Rewards,Collection} from './Rewards'
 import {useState,useContext} from 'react'
 import {ChevronLeft,ChevronRight,Trophy,Flame,Footprints,Heart} from 'lucide-react'
@@ -9,7 +10,7 @@ export function Progress({prizes,studio,data,now,display}:{prizes:boolean,studio
  const start=new Date(year,month,1),end=new Date(year,month+1,1)
  const walks=data.walks.filter(w=>w.end>=+start&&w.end<+end)
  const {streak,items}=useContext(Rewards)
- if(prizes)return <div className="prizes"><Level/><p>{t('xpRule')}</p><Collection/><button className="primary" onClick={studio}>{t('openWardrobe')}</button></div>
+ if(prizes)return <div className="prizes"><Level/><p>{t('xpRule')}</p><Collection/><button className="primary" onClick={studio}>{t('openWardrobe')}</button><TrainingAwards skills={data.skills}/></div>
  const minutes=walks.map(w=>Math.floor((w.end-w.start)/60000))
  const total=Math.floor(walks.reduce((n,w)=>n+w.end-w.start,0)/60000)
  const pair=data.people.join(' & ')

@@ -300,3 +300,10 @@ body:has(.app:not([data-page="4"])) .lang,body:has(.app:not([data-page="4"])) .c
 .cmdRow select{width:auto;max-width:54%;font-size:14px;padding:6px}
 .cmdRow button{padding:5px;color:var(--muted)}
 .training .trainer b{width:auto;height:auto;white-space:nowrap;border-radius:15px;padding:4px 10px;flex:none}.training .trainer strong{overflow-wrap:anywhere}
+.skillAwards{text-align:left;margin:22px 0}
+.skillAwards>div,.skillAwards ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0;list-style:none}
+.skillAwards ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+.skillAwards span,.skillAwards li{background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:14px;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.skillAwards span{text-align:center;font-weight:700}
+.skillAwards b{display:block;font-size:22px}
+.skillAwards .won{color:var(--accent);background:var(--wash);font-weight:800}

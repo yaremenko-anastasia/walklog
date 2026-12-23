@@ -1,3 +1,4 @@
+import {thresholds,suggestions} from './Commands'
 import {Commands,type Skill} from './Commands'
 import {GraduationCap} from 'lucide-react'
 import {House,History,Trophy,UserRound,Sun,Moon,Monitor,CloudSun} from 'lucide-react'
@@ -73,7 +74,7 @@ function App({link}:{link?:Link}){
  const [revision,refreshMaps]=useState(0)
  const maps=useMemo(()=>new Map(walks.map(w=>[w.id,readRoute(w.id)] as const).filter(([,r])=>r)),[walks,revision])
  const today=day(now)
- const rewards=useMemo(()=>score(walks,pair,today),[walks,pair,today])
+ const rewards=useMemo(()=>score(walks,pair,today,data.skills),[walks,pair,today,data.skills])
  const examples:Record<string,string[]>={Anna:['Anna','Анна','Anna','安娜','アンナ'],Max:['Max','Макс','Max','马克斯','マックス'],Bonnie:['Bonnie','Бонні','Bonnie','邦妮','ボニー']}
  const display=(n:string):string=>n===pair?people.map(display).join(join):data.aliases?.[n]?.[locale]??(!link&&demo?examples[n]?.[locale]:undefined)??n
  function avatar(name:string){
@@ -92,8 +93,11 @@ function App({link}:{link?:Link}){
  function show(s:string){warn('');open(s)}
  async function save(d:Data){
  function after(){
+ const mastered=d.skills?.filter(s=>s.level===2)??[]
+ const newSkill=mastered.find(s=>!data.skills?.some(v=>v.id===s.id&&v.level===2))
+ if(newSkill)earned('+20 XP · '+(newSkill.label||suggestions[Number(newSkill.id.slice(1))]?.[locale])+(thresholds.includes(mastered.length)?' · 🏅 × '+mastered.length:''))
  if(d.walks.length>data.walks.length){
- const next=score(d.walks,pair,today)
+ const next=score(d.walks,pair,today,d.skills)
  const prize=next.items.find((item,j)=>item.value>=item.goal&&rewards.items[j].value<item.goal)
  earned('+10 XP'+(next.level>rewards.level?' · '+t('dogLevel')+' '+next.level:'')+(prize?' · '+t(prize.name):''))
  }

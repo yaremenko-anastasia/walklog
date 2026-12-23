@@ -8,7 +8,7 @@ function stamp(ms:number){
  const d=new Date(ms)
  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
 }
-export function score(walks:Data['walks'],pair:string,now:number){
+export function score(walks:Data['walks'],pair:string,now:number,skills:Data["skills"]=[]){
  const days=[...new Set(walks.map(w=>stamp(w.end)))].sort((a,b)=>b-a)
  let streak=0,best=0,run=0
  days.forEach((v,i)=>{
@@ -16,7 +16,7 @@ export function score(walks:Data['walks'],pair:string,now:number){
  best=Math.max(run,best)
  if(stamp(now)-days[0]<=1&&days[0]-v===i)streak++
  })
- const xp=walks.length*10
+ const xp=walks.length*10+20*skills.filter(s=>s.level===2).length
  const items=[
  {hat:4,name:'sunBow',icon:Star,goal:1,value:walks.length,rule:'firstTrip'},
  {hat:5,name:'leafWreath',icon:Leaf,goal:7,value:best,rule:'sevenRow'},

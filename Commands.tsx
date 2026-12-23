@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {BookOpen,Plus,Trash2} from 'lucide-react'
 import {useLocale} from './i18n'
 export type Skill={id:string,label?:string,level:number}
-const suggestions=[
+export const suggestions=[
  ['Sit','Сидіти','Ngồi','坐下','おすわり'],
  ['Down','Лежати','Nằm','趴下','ふせ'],
  ['Come','До мене','Lại đây','过来','おいで'],
@@ -48,4 +48,19 @@ export function Commands({value=[],save,dog,blocked}:{value?:Skill[],save:(skill
  {value.some(v=>v.id===x.id&&v.label)&&<button disabled={busy||blocked} aria-label={['Remove','Видалити','Xóa','删除','削除'][i]+' '+x.label} onClick={()=>{if(confirm(['Remove','Видалити','Xóa','删除','削除'][i]+' «'+x.label+'»?'))update(value.filter(v=>v.id!==x.id))}}><Trash2 size={16}/></button>}
  </div>)}</div>)}
  </section>
+}
+
+export const thresholds=[1,3,5,10,15,20]
+export function TrainingAwards({skills=[]}:{skills?:Skill[]}){
+ const {i}=useLocale()
+ const known=skills.filter(s=>s.level===2)
+ const names=['🌱','🥉','🥈','🥇','🏆','👑']
+ return <section className="skillAwards">
+ <h3>{['Training awards','Нагороди за команди','Huy hiệu huấn luyện','训练勋章','トレーニングのごほうび'][i]}</h3>
+ <p>{['Each mastered command','За кожну вивчену команду','Mỗi lệnh đã học','每掌握一个口令','合図を覚えるごとに'][i]} · +20 XP</p>
+ <div>{thresholds.map((n,j)=><span key={n} className={known.length>=n?'won':''}><b>{known.length>=n?names[j]:'🔒'}</b>{Math.min(known.length,n)} / {n}</span>)}</div>
+ <ul>{[...suggestions.map((a,j)=>({id:'s'+j,label:a[i]})),...skills.filter(s=>s.label)].map((s,j)=>{
+ const won=known.some(x=>x.id===s.id)
+ return <li key={s.id} className={won?'won':''}>{won?['🪑','🛏️','🧲','⏳','👣','🛑','🎁','🐾','🏠','🎾','🌀','🗽'][j]||'⭐':'○'} {s.label}{won?' ✓':''}</li>
+ })}</ul></section>
 }
